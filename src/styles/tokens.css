@@ -1,0 +1,66 @@
+/* Design tokens — Eletrel
+   Paleta derivada do logótipo: amarelo do "e" + cinzento da palavra "eletrel". */
+:root {
+  /* Marca */
+  --yellow: #fadd06;        /* cor principal (amarelo oficial do logótipo) */
+  --yellow-600: #e0c400;    /* hover / ativo */
+  --yellow-100: #fdf6c4;    /* fundos suaves */
+  --graphite: #777b7a;      /* cor secundária (cinzento oficial do logótipo) */
+
+  /* Neutros */
+  --ink: #16181b;           /* fundos escuros, títulos */
+  --steel: #2a2e33;         /* secções escuras alternadas */
+  --steel-2: #3a3f46;
+  --paper: #f6f5f1;         /* fundo claro principal */
+  --white: #ffffff;
+  --line: #e2e0d8;
+  --line-dark: rgba(255, 255, 255, 0.1);
+  --text: #23262b;
+  --text-muted: #5b5f66;    /* AA sobre --paper */
+  --text-on-dark: #eceae4;
+  --text-on-dark-muted: #a9adb4;
+
+  /* Estado */
+  --success: #2f7d4f;
+  --error: #b3261e;
+  --info: #2c5d8a;
+
+  /* Tipografia */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --fs-xl: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  --fs-2xl: clamp(2rem, 1.5rem + 2vw, 3rem);
+  --fs-3xl: clamp(2.4rem, 1.6rem + 3.4vw, 4.25rem);
+
+  /* Espaçamento e layout */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --section-y: clamp(4rem, 3rem + 4vw, 7rem);
+  --container: 1200px;
+  --gutter: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+
+  --radius-sm: 4px;
+  --radius: 8px;
+  --radius-lg: 14px;
+
+  --shadow-sm: 0 1px 2px rgba(22, 24, 27, 0.06);
+  --shadow: 0 8px 24px -12px rgba(22, 24, 27, 0.22);
+  --shadow-lg: 0 24px 48px -24px rgba(22, 24, 27, 0.35);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --header-h: 72px;
+}

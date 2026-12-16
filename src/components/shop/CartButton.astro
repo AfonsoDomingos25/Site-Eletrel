@@ -1,0 +1,20 @@
+---
+/**
+ * LOJA FUTURA — botão de carrinho/conta para o header.
+ * Só é montado quando site.features.shopEnabled === true.
+ * Ligar ao estado do carrinho do fornecedor escolhido (ver src/lib/shop/).
+ */
+import Icon from '../ui/Icon.astro';
+---
+<div class="shop-actions">
+  <a href="/conta/" class="shop-actions__btn" aria-label="Área de cliente"><Icon name="user" size={20} /></a>
+  <a href="/carrinho/" class="shop-actions__btn" aria-label="Carrinho de compras">
+    <Icon name="cart" size={20} />
+    <span class="shop-actions__count" data-cart-count hidden>0</span>
+  </a>
+</div>
+<style>
+  .shop-actions { display: flex; gap: var(--space-2); }
+  .shop-actions__btn { position: relative; display: inline-grid; place-items: center; width: 42px; height: 42px; color: var(--white); }
+  .shop-actions__count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; line-height: 18px; text-align: center; border-radius: 9px; background: var(--yellow); color: var(--ink); }
+</style>

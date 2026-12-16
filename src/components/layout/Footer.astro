@@ -1,0 +1,132 @@
+---
+import { nav, site, fullAddress } from '@/config/site';
+import { services } from '@/content/services';
+import Logo from '../ui/Logo.astro';
+import Icon from '../ui/Icon.astro';
+
+const year = new Date().getFullYear();
+---
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="site-footer__grid">
+      <div class="site-footer__about">
+        <a href="/" aria-label={`${site.legalName} — página inicial`} class="site-footer__logo"><Logo variant="light" size="lg" /></a>
+        <p class="muted">{site.shortDescription}</p>
+        <ul class="site-footer__social" aria-label="Redes sociais">
+          {site.social.map((s) => (
+            <li>
+              <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} da Eletrel (abre numa nova janela)`}>
+                <Icon name={s.icon} size={20} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <nav aria-labelledby="footer-nav-title">
+        <h2 class="site-footer__title" id="footer-nav-title">Navegação</h2>
+        <ul class="site-footer__list">
+          {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-services-title">
+        <h2 class="site-footer__title" id="footer-services-title">Serviços</h2>
+        <ul class="site-footer__list">
+          {services.map((s) => <li><a href={`/servicos/${s.slug}/`}>{s.shortTitle}</a></li>)}
+        </ul>
+      </nav>
+
+      <div>
+        <h2 class="site-footer__title">Contactos</h2>
+        <ul class="site-footer__contacts">
+          <li>
+            <Icon name="pin" size={18} />
+            <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer">{fullAddress}<span class="sr-only"> (abre o Google Maps numa nova janela)</span></a>
+          </li>
+          {site.phones.map((p) => (
+            <li>
+              <Icon name="phone" size={18} />
+              <span><a href={p.href}>{p.display}</a><small>{p.note}</small></span>
+            </li>
+          ))}
+          <li><Icon name="mail" size={18} /><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="clock" size={18} /><span>{site.hours.days}<br />{site.hours.slots.join(' · ')}</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {site.legalName}. Todos os direitos reservados.</p>
+      <ul class="site-footer__legal">
+        <li><a href="/politica-de-privacidade/">Política de Privacidade</a></li>
+        <li><a href="/politica-de-cookies/">Política de Cookies</a></li>
+        <li>
+          <a href={site.legal.complaintsBookUrl} target="_blank" rel="noopener noreferrer">
+            Livro de Reclamações<span class="sr-only"> (abre numa nova janela)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-8) var(--space-5);
+    border-top: 4px solid var(--yellow);
+    font-size: var(--fs-sm);
+  }
+  .site-footer a { color: var(--text-on-dark); text-decoration: none; }
+  .site-footer a:hover { color: var(--yellow); }
+  .site-footer__grid {
+    display: grid;
+    gap: var(--space-7);
+    grid-template-columns: 1fr;
+  }
+  .site-footer__logo { display: inline-flex; margin-bottom: var(--space-5); }
+  .site-footer__about p { max-width: 36ch; }
+  .site-footer__social { list-style: none; display: flex; gap: var(--space-3); margin-top: var(--space-5); }
+  .site-footer__social a {
+    display: inline-grid; place-items: center;
+    width: 42px; height: 42px;
+    border: 1px solid var(--line-dark);
+    border-radius: 50%;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .site-footer__social a:hover { border-color: var(--yellow); background: rgba(250, 221, 6,0.08); }
+  .site-footer__title {
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--yellow) !important;
+    margin-bottom: var(--space-4);
+  }
+  .site-footer__list { list-style: none; display: grid; gap: var(--space-2); }
+  .site-footer__contacts { list-style: none; display: grid; gap: var(--space-4); }
+  .site-footer__contacts li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-3); align-items: start; }
+  .site-footer__contacts :global(svg) { color: var(--yellow); margin-top: 2px; }
+  .site-footer__contacts small { display: block; color: var(--text-on-dark-muted); font-size: 0.72rem; }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line-dark);
+    color: var(--text-on-dark-muted);
+    font-size: var(--fs-xs);
+  }
+  .site-footer__bottom p { margin: 0; }
+  .site-footer__legal { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-5); }
+
+  @media (min-width: 720px) {
+    .site-footer__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .site-footer__grid { grid-template-columns: 1.4fr 0.8fr 1fr 1.3fr; }
+  }
+</style>

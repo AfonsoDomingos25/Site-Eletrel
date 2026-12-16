@@ -1,0 +1,66 @@
+---
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import Draft from '@/components/ui/Draft.astro';
+import { site, fullAddress } from '@/config/site';
+const nif = site.legal.nif;
+---
+<LegalLayout
+  title="Política de Privacidade"
+  description="Política de Privacidade da Eletrel, Lda: como tratamos os dados pessoais recolhidos através do website, nos termos do RGPD."
+  heading="Política de Privacidade"
+  updated="dezembro de 2026"
+>
+  <p><Draft label="Modelo — rever antes de publicar" /></p>
+  <p>
+    A {site.legalName} respeita a privacidade dos visitantes do seu website e trata os dados pessoais de acordo com o
+    Regulamento Geral sobre a Proteção de Dados (Regulamento (UE) 2016/679 — RGPD) e a Lei n.º 58/2019.
+  </p>
+
+  <h2>1. Responsável pelo tratamento</h2>
+  <ul>
+    <li><strong>Entidade:</strong> {site.legalName}</li>
+    <li><strong>NIPC:</strong> {nif ? nif : <span class="fill">a preencher</span>}</li>
+    <li><strong>Morada:</strong> {fullAddress}</li>
+    <li><strong>Email:</strong> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+    <li><strong>Telefone:</strong> {site.phones[0].display}</li>
+  </ul>
+
+  <h2>2. Dados recolhidos</h2>
+  <p>Através do formulário de contacto recolhemos: nome, email, telefone (opcional), assunto e o conteúdo da mensagem.
+  Não recolhemos dados sensíveis nem pedimos dados que não sejam necessários para responder ao pedido.</p>
+
+  <h2>3. Finalidade e fundamento</h2>
+  <p>Os dados são usados exclusivamente para responder a pedidos de informação e de orçamento. O fundamento é o
+  consentimento do titular (art. 6.º, n.º 1, alínea a) do RGPD) e, quando aplicável, diligências pré-contratuais a
+  pedido do titular (alínea b).</p>
+
+  <h2>4. Prazo de conservação</h2>
+  <p>Os dados são conservados apenas pelo tempo necessário para responder ao pedido e acompanhar eventual relação
+  comercial, sendo eliminados após <span class="fill">prazo a definir (ex.: 24 meses)</span>, salvo obrigação legal em contrário.</p>
+
+  <h2>5. Partilha de dados</h2>
+  <p>Os dados não são vendidos nem cedidos a terceiros para fins comerciais. Podem ser tratados por prestadores de
+  serviços que atuam em nome da Eletrel (por exemplo, alojamento do website ou serviço de envio do formulário), com
+  garantias adequadas de proteção. <span class="fill">Identificar o fornecedor do serviço de formulário quando for ativado.</span></p>
+
+  <h2>6. Direitos dos titulares</h2>
+  <p>Pode, a qualquer momento, pedir o acesso, retificação, apagamento, limitação ou portabilidade dos seus dados, opor-se
+  ao tratamento e retirar o consentimento, através de <a href={`mailto:${site.email}`}>{site.email}</a>. Tem ainda o direito
+  de apresentar reclamação à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" target="_blank" rel="noopener noreferrer">www.cnpd.pt</a>).</p>
+
+  <h2>7. Segurança</h2>
+  <p>Adotamos medidas técnicas e organizativas adequadas para proteger os dados pessoais, incluindo a ligação cifrada
+  (HTTPS) ao website.</p>
+
+  <h2>8. Cookies</h2>
+  <p>Consulte a nossa <a href="/politica-de-cookies/">Política de Cookies</a>.</p>
+
+  <h2>9. Resolução alternativa de litígios</h2>
+  <p>Em caso de litígio de consumo, o consumidor pode recorrer a uma entidade de resolução alternativa de litígios.{' '}
+  <span class="fill">Indicar a entidade competente (ex.: centro de arbitragem da área)</span>. Mais informação no{' '}
+  <a href="https://www.consumidor.gov.pt" target="_blank" rel="noopener noreferrer">Portal do Consumidor</a>.
+  Disponibilizamos também o <a href={site.legal.complaintsBookUrl} target="_blank" rel="noopener noreferrer">Livro de Reclamações Eletrónico</a>.</p>
+
+  <h2>10. Alterações</h2>
+  <p>Esta política pode ser atualizada. A data da última atualização está indicada no topo da página.</p>
+</LegalLayout>

@@ -1,0 +1,35 @@
+---
+import { site } from '@/config/site';
+export interface Crumb { label: string; href?: string }
+interface Props { items: Crumb[] }
+const { items } = Astro.props;
+const all: Crumb[] = [{ label: 'Início', href: '/' }, ...items];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    ...(c.href ? { item: new URL(c.href, site.url).href } : {}),
+  })),
+};
+---
+<nav aria-label="Localização na página" class="crumbs">
+  <ol>
+    {all.map((c, i) => (
+      <li>
+        {c.href && i < all.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+<style>
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4em; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.04em; color: var(--text-on-dark-muted); }
+  .crumbs li + li::before { content: '/'; margin-right: 0.4em; opacity: 0.5; }
+  .crumbs a { color: var(--text-on-dark-muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--yellow); }
+  .crumbs [aria-current] { color: var(--yellow); }
+</style>

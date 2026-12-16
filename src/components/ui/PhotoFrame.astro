@@ -1,0 +1,79 @@
+---
+/**
+ * Moldura de imagem. Com `image` mostra a fotografia otimizada (astro:assets).
+ * Sem `image` mostra uma ilustração técnica + legenda "Fotografia a fornecer",
+ * para nunca usar fotografias genéricas que não correspondem à empresa.
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import TechArt from './TechArt.astro';
+import Icon from './Icon.astro';
+import { site } from '@/config/site';
+
+interface Props {
+  image?: ImageMetadata | null;
+  alt: string;
+  /** Descrição da fotografia a fornecer (aparece na legenda provisória). */
+  needed?: string;
+  art?: 'stator' | 'coil' | 'motor' | 'bolt';
+  ratio?: string;
+  tone?: 'dark' | 'light';
+  class?: string;
+  sizes?: string;
+}
+const {
+  image,
+  alt,
+  needed,
+  art = 'stator',
+  ratio = '4 / 3',
+  tone = 'dark',
+  class: className,
+  sizes = '(min-width: 900px) 50vw, 100vw',
+} = Astro.props;
+---
+<figure class:list={['photo', `photo--${tone}`, className]} style={`--ratio: ${ratio}`}>
+  {image ? (
+    <Image src={image} alt={alt} widths={[480, 800, 1200]} sizes={sizes} class="photo__img" />
+  ) : (
+    <div class="photo__placeholder" role="img" aria-label={alt}>
+      <div class="photo__art grid-bg"><TechArt variant={art} tone={tone} /></div>
+      {needed && site.features.showDraftLabels && (
+        <figcaption class="photo__caption">
+          <Icon name="camera" size={16} />
+          <span>Fotografia a fornecer: {needed}</span>
+        </figcaption>
+      )}
+    </div>
+  )}
+</figure>
+
+<style>
+  .photo {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--ratio);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--steel);
+  }
+  .photo--light { background: var(--white); border: 1px solid var(--line); }
+  .photo__img { width: 100%; height: 100%; object-fit: cover; }
+  .photo__placeholder { position: absolute; inset: 0; display: grid; }
+  .photo__art { display: grid; place-items: center; padding: 8%; }
+  .photo--light .photo__art { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); }
+  .photo__art :global(svg) { max-height: 100%; width: auto; max-width: 100%; }
+  .photo__caption {
+    position: absolute;
+    left: 12px; right: 12px; top: 12px;
+    display: flex; gap: 0.5em; align-items: center;
+    padding: 0.45em 0.7em;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+    color: var(--yellow);
+    background: rgba(22, 24, 27, 0.82);
+    border: 1px dashed rgba(250, 221, 6, 0.5);
+    border-radius: var(--radius-sm);
+  }
+</style>

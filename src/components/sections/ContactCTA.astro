@@ -1,0 +1,65 @@
+---
+import { site } from '@/config/site';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+interface Props { title?: string; text?: string; subject?: string }
+const {
+  title = 'Tem um motor, máquina ou ferramenta parada?',
+  text = 'Fale connosco. Avaliamos o equipamento e apresentamos uma solução: reparar, rebobinar ou substituir.',
+  subject = 'Pedido de orçamento',
+} = Astro.props;
+const href = `/contactos/?assunto=${encodeURIComponent(subject)}`;
+---
+<section class="cta" aria-labelledby="cta-title">
+  <div class="container cta__inner" data-reveal>
+    <div class="cta__text">
+      <h2 id="cta-title">{title}</h2>
+      <p>{text}</p>
+      <div class="cta__actions">
+        <Button href={href} variant="dark" size="lg" icon="arrow">Pedir orçamento</Button>
+        <Button href={site.phones[0].href} variant="secondary" size="lg" iconLeft="phone">{site.phones[0].display}</Button>
+      </div>
+    </div>
+    <ul class="cta__info">
+      {site.phones.map((p) => (
+        <li><Icon name="phone" size={20} /><span><small>{p.label}</small><a href={p.href}>{p.display}</a></span></li>
+      ))}
+      <li><Icon name="mail" size={20} /><span><small>Email</small><a href={`mailto:${site.email}`}>{site.email}</a></span></li>
+      <li><Icon name="clock" size={20} /><span><small>Horário</small>{site.hours.days}<br />{site.hours.slots.join(' · ')}</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cta { background: var(--yellow); color: var(--ink); padding-block: var(--space-8); position: relative; overflow: hidden; }
+  .cta::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(22,24,27,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(22,24,27,0.07) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+  }
+  .cta__inner { position: relative; display: grid; gap: var(--space-7); align-items: center; }
+  .cta h2 { font-size: var(--fs-2xl); max-width: 20ch; }
+  .cta p { font-size: var(--fs-md); max-width: 52ch; }
+  .cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .cta__info {
+    list-style: none;
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--ink);
+    color: var(--text-on-dark);
+    border-radius: var(--radius-lg);
+  }
+  .cta__info li { display: grid; grid-template-columns: 24px 1fr; gap: var(--space-3); align-items: start; }
+  .cta__info :global(svg) { color: var(--yellow); margin-top: 3px; }
+  .cta__info small { display: block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-on-dark-muted); }
+  .cta__info a { color: var(--white); text-decoration: none; font-family: var(--font-display); font-size: var(--fs-md); }
+  .cta__info a:hover { color: var(--yellow); }
+  @media (min-width: 900px) {
+    .cta__inner { grid-template-columns: 1.4fr 1fr; }
+  }
+</style>

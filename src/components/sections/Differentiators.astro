@@ -1,0 +1,49 @@
+---
+import { differentiators } from '@/content/about';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+interface Props { eyebrow?: string; title?: string; lead?: string; level?: 'h2' | 'h3' }
+const {
+  eyebrow = 'Porquê a Eletrel',
+  title = 'Uma oficina técnica, perto de quem trabalha',
+  lead = 'Conhecemos as máquinas por dentro e a indústria da região de perto.',
+  level = 'h2',
+} = Astro.props;
+const itemLevel = level === 'h2' ? 'h3' : 'h4';
+const H = itemLevel;
+---
+<section class="section section--steel on-dark diff grid-bg" aria-label={title}>
+  <div class="container">
+    <SectionHeading eyebrow={eyebrow} title={title} lead={lead} level={level} />
+    <ol class="diff__grid">
+      {differentiators.map((d, i) => (
+        <li class="diff__item" data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+          <span class="diff__num mono">0{i + 1}</span>
+          <Icon name={d.icon} size={34} class="diff__icon" />
+          <H>{d.title}</H>
+          <p class="muted">{d.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .diff { background-color: var(--steel); }
+  .diff__grid {
+    list-style: none;
+    display: grid;
+    gap: 1px;
+    background: var(--line-dark);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .diff__item { position: relative; padding: var(--space-6) var(--space-5); background: var(--steel); }
+  .diff__num { position: absolute; top: var(--space-5); right: var(--space-5); font-size: var(--fs-xs); color: var(--text-on-dark-muted); }
+  .diff__item :global(.diff__icon) { color: var(--yellow); margin-bottom: var(--space-5); }
+  .diff__item h3, .diff__item h4 { font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--space-2); }
+  .diff__item p { font-size: var(--fs-sm); }
+  @media (min-width: 640px) { .diff__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .diff__grid { grid-template-columns: repeat(4, 1fr); } }
+</style>

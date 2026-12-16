@@ -1,0 +1,111 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ServiceCard from '@/components/sections/ServiceCard.astro';
+import ContactCTA from '@/components/sections/ContactCTA.astro';
+import Draft from '@/components/ui/Draft.astro';
+import { servicesByCategory, processSteps } from '@/content/services';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Serviços Eletrel',
+  itemListElement: servicesByCategory.flatMap((c) => c.services).map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: `https://eletrel.pt/servicos/${s.slug}/`,
+    name: s.title,
+  })),
+};
+---
+<PageLayout
+  title="Serviços — bobinagem, reparação e manutenção industrial"
+  description="Rebobinagem de motores e travões elétricos, reparação e venda de bombas de água, geradores, máquinas de alta pressão e ferramentas elétricas, manutenção industrial e aconselhamento."
+  heading="Serviços de bobinagem e eletromecânica"
+  eyebrow="Serviços"
+  intro="Reparamos, rebobinamos, vendemos e mantemos equipamentos elétricos para empresas e particulares."
+  crumbs={[{ label: 'Serviços' }]}
+  art="stator"
+  jsonLd={jsonLd}
+>
+  <nav class="cat-nav" aria-label="Categorias de serviços">
+    <div class="container">
+      <ul>
+        {servicesByCategory.map((c) => (
+          <li><a href={`#${c.slug}`}><span class="mono">{c.code}</span>{c.title}</a></li>
+        ))}
+      </ul>
+    </div>
+  </nav>
+
+  {servicesByCategory.map((c, ci) => (
+    <section class:list={['section', { 'section--white': ci % 2 === 1 }]} id={c.slug} aria-labelledby={`cat-${c.slug}`}>
+      <div class="container cat">
+        <header class="cat__head" data-reveal>
+          <span class="cat__code">{c.code}</span>
+          <div>
+            <h2 id={`cat-${c.slug}`}>{c.title}</h2>
+            <p class="lead">{c.intro}</p>
+          </div>
+        </header>
+        <div class="cat__grid">
+          {c.services.map((s, i) => <ServiceCard service={s} delay={i * 0.08} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--steel on-dark grid-bg" aria-labelledby="processo">
+    <div class="container">
+      <p class="eyebrow">Como trabalhamos</p>
+      <h2 id="processo">Processo de trabalho <Draft label="A confirmar" /></h2>
+      <ol class="process">
+        {processSteps.map((p, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 0.07}s`}>
+            <span class="process__n mono">0{i + 1}</span>
+            <h3>{p.title}</h3>
+            <p class="muted">{p.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <ContactCTA />
+</PageLayout>
+
+<style>
+  .cat-nav { position: sticky; top: var(--header-h); z-index: 20; background: var(--white); border-bottom: 1px solid var(--line); }
+  .cat-nav ul { list-style: none; display: flex; gap: var(--space-2); overflow-x: auto; padding-block: var(--space-3); scrollbar-width: none; }
+  .cat-nav a {
+    display: inline-flex; align-items: center; gap: 0.6em; white-space: nowrap;
+    padding: 0.5em 0.9em; font-size: var(--fs-sm); font-weight: 500; text-decoration: none;
+    border: 1px solid var(--line); border-radius: 99px;
+  }
+  .cat-nav a:hover { border-color: var(--ink); }
+  .cat-nav .mono { font-size: var(--fs-xs); color: var(--text-muted); }
+
+  .cat { scroll-margin-top: calc(var(--header-h) + 60px); }
+  section[id] { scroll-margin-top: calc(var(--header-h) + 56px); }
+  .cat__head { display: grid; gap: var(--space-4); margin-bottom: var(--space-7); }
+  .cat__head h2 { margin-bottom: var(--space-3); }
+  .cat__code {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 2rem + 4vw, 5rem);
+    line-height: 0.9;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ink);
+  }
+  @media (min-width: 900px) { .cat__head { grid-template-columns: 9rem 1fr; align-items: start; } }
+  .cat__grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 640px) { .cat__grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .cat__grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .process { list-style: none; display: grid; gap: 1px; margin-top: var(--space-7); background: var(--line-dark); border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; }
+  .process li { padding: var(--space-5); background: var(--steel); }
+  .process__n { display: inline-block; font-size: var(--fs-xs); color: var(--ink); background: var(--yellow); padding: 0.2em 0.5em; border-radius: var(--radius-sm); margin-bottom: var(--space-4); }
+  .process h3 { font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--space-2); }
+  .process p { font-size: var(--fs-sm); }
+  @media (min-width: 720px) { .process { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1100px) { .process { grid-template-columns: repeat(5, 1fr); } }
+</style>

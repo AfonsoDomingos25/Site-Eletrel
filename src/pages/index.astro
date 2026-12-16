@@ -1,0 +1,153 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Hero from '@/components/sections/Hero.astro';
+import ServiceCard from '@/components/sections/ServiceCard.astro';
+import Differentiators from '@/components/sections/Differentiators.astro';
+import FounderCard from '@/components/sections/FounderCard.astro';
+import ContactCTA from '@/components/sections/ContactCTA.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Button from '@/components/ui/Button.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import Draft from '@/components/ui/Draft.astro';
+import { services } from '@/content/services';
+import { story, purpose } from '@/content/about';
+import { founders } from '@/content/team';
+import { site } from '@/config/site';
+
+// Página inicial mostra 6 serviços principais (os restantes na página Serviços)
+const featured = services.filter((s) =>
+  [
+    'rebobinagem-de-motores-eletricos',
+    'rebobinagem-de-travoes-eletricos-industriais',
+    'bombas-de-agua',
+    'geradores',
+    'maquinas-e-ferramentas-eletricas',
+    'manutencao-industrial',
+  ].includes(s.slug),
+);
+---
+<BaseLayout
+  title="Eletrel, Lda | Bobinagem de motores e eletromecânica em Alcobaça"
+  description="Rebobinagem de motores e travões elétricos industriais, reparação e venda de bombas de água, geradores e ferramentas elétricas, e manutenção industrial em Turquel, Alcobaça."
+>
+  <Hero />
+
+  <!-- Serviços -->
+  <section class="section" aria-labelledby="home-services">
+    <div class="container">
+      <div class="home-head">
+        <SectionHeading
+          id="home-services"
+          eyebrow="Serviços"
+          title="Do motor queimado à máquina nova"
+          lead="Bobinagem, reparação, venda e manutenção de equipamentos elétricos para a indústria, oficinas e particulares."
+        />
+        <Button href="/servicos/" variant="secondary" icon="arrow" class="home-head__btn">Todos os serviços</Button>
+      </div>
+      <div class="services-grid">
+        {featured.map((s, i) => <ServiceCard service={s} delay={(i % 3) * 0.08} />)}
+      </div>
+    </div>
+  </section>
+
+  <Differentiators />
+
+  <!-- História -->
+  <section class="section section--white" aria-labelledby="home-story">
+    <div class="container story">
+      <div class="story__media" data-reveal>
+        <PhotoFrame alt="Oficina da Eletrel em Turquel" needed="oficina / fachada da Eletrel" art="motor" ratio="5 / 4" />
+        <div class="story__badge">
+          <span class="mono">Desde</span>
+          <strong>2018</strong>
+        </div>
+      </div>
+      <div class="story__text" data-reveal>
+        <p class="eyebrow">A nossa história</p>
+        <h2 id="home-story">Nascida no centro da indústria da pedra e da cutelaria</h2>
+        <p class="lead">{story.lead}</p>
+        <p>{story.paragraphs[0]} <Draft /></p>
+        <blockquote class="story__quote">
+          <p>«{purpose}»</p>
+        </blockquote>
+        <Button href="/sobre-nos/" variant="secondary" icon="arrow">Conhecer a Eletrel</Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Fundadores -->
+  <section class="section" aria-labelledby="home-team">
+    <div class="container">
+      <div class="home-head">
+        <SectionHeading
+          id="home-team"
+          eyebrow="Quem somos"
+          title="As pessoas por trás da Eletrel"
+          lead="Uma empresa fundada e gerida por quem está todos os dias na oficina e junto dos clientes."
+        />
+        <Button href="/equipa/" variant="secondary" icon="arrow" class="home-head__btn">Conhecer a equipa</Button>
+      </div>
+      <div class="founders-grid">
+        {founders.map((p) => <FounderCard person={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <ContactCTA />
+
+  <!-- Localização resumida -->
+  <section class="section section--tight section--white" aria-labelledby="home-visit">
+    <div class="container visit">
+      <div>
+        <p class="eyebrow">Visite-nos</p>
+        <h2 id="home-visit">{site.address.locality}, {site.address.municipality}</h2>
+        <p class="muted">{site.address.street} · {site.hours.summary}</p>
+      </div>
+      <div class="visit__actions">
+        <Button href={site.mapsUrl} external iconLeft="map">Abrir no Google Maps</Button>
+        <Button href="/contactos/" variant="secondary" icon="arrow">Todos os contactos</Button>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-7); }
+  .home-head :global(.sh) { margin-bottom: 0; }
+  .services-grid { display: grid; gap: var(--space-4); }
+  @media (min-width: 640px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .services-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  .story { display: grid; gap: var(--space-7); align-items: center; }
+  .story__media { position: relative; }
+  .story__badge {
+    position: absolute;
+    right: -0.5rem; bottom: -1.5rem;
+    display: grid;
+    padding: var(--space-4) var(--space-5);
+    background: var(--yellow);
+    color: var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    line-height: 1;
+  }
+  .story__badge .mono { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; }
+  .story__badge strong { font-family: var(--font-display); font-size: 2.6rem; }
+  .story__quote {
+    margin: var(--space-6) 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 4px solid var(--yellow);
+    background: var(--paper);
+    font-family: var(--font-display);
+    font-size: var(--fs-md);
+    color: var(--ink);
+  }
+  @media (min-width: 900px) { .story { grid-template-columns: 1fr 1.1fr; gap: var(--space-9); } }
+
+  .founders-grid { display: grid; gap: var(--space-5); }
+  @media (min-width: 720px) { .founders-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .visit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
+  .visit h2 { font-size: var(--fs-xl); margin-bottom: var(--space-2); }
+  .visit__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>

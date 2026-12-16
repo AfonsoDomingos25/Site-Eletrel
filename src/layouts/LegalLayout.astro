@@ -1,0 +1,29 @@
+---
+import PageLayout from './PageLayout.astro';
+interface Props { title: string; description: string; heading: string; updated: string }
+const { title, description, heading, updated } = Astro.props;
+---
+<PageLayout title={title} description={description} heading={heading} eyebrow="Informação legal" crumbs={[{ label: heading }]} art="bolt">
+  <section class="section section--white">
+    <div class="container">
+      <article class="prose">
+        <p class="prose__updated mono">Última atualização: {updated}</p>
+        <slot />
+      </article>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .prose { max-width: 760px; }
+  .prose__updated { font-size: var(--fs-xs); color: var(--text-muted); margin-bottom: var(--space-6); }
+  .prose :global(h2) { font-size: var(--fs-lg); font-weight: 700; margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .prose :global(h3) { font-size: var(--fs-md); font-weight: 700; margin-top: var(--space-5); }
+  .prose :global(ul) { padding-left: 1.25rem; margin-bottom: var(--space-4); }
+  .prose :global(li) { margin-bottom: var(--space-2); }
+  .prose :global(table) { width: 100%; border-collapse: collapse; margin-bottom: var(--space-5); font-size: var(--fs-sm); }
+  .prose :global(th), .prose :global(td) { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .prose :global(th) { background: var(--paper); font-weight: 600; }
+  .prose :global(.fill) { background: #fff4c2; border-bottom: 1px dashed #c9a400; padding: 0 0.25em; font-family: var(--font-mono); font-size: 0.9em; }
+  .prose :global(.table-wrap) { overflow-x: auto; }
+</style>

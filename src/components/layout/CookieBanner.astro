@@ -1,0 +1,55 @@
+---
+/**
+ * Banner de consentimento de cookies.
+ * O site atual só usa armazenamento técnico, por isso o banner só aparece
+ * quando forem ativadas estatísticas (features.analyticsId em site.ts).
+ * O mapa do Google tem consentimento próprio (clique para carregar).
+ */
+import { site } from '@/config/site';
+const enabled = Boolean(site.features.analyticsId);
+---
+{enabled && (
+  <div class="cookie-banner on-dark" role="dialog" aria-live="polite" aria-label="Preferências de cookies" hidden data-cookie-banner>
+    <p>
+      Utilizamos cookies de estatística para perceber como o site é usado. Só os ativamos com a sua autorização.
+      <a href="/politica-de-cookies/">Saber mais</a>
+    </p>
+    <div class="cookie-banner__actions">
+      <button type="button" class="btn btn--secondary" data-consent="reject">Recusar</button>
+      <button type="button" class="btn btn--primary" data-consent="accept">Aceitar</button>
+    </div>
+  </div>
+)}
+{enabled && (
+  <script>
+    const KEY = 'eletrel-consent';
+    const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+    let stored: { analytics?: boolean } | null = null;
+    try { stored = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { stored = null; }
+    if (banner && !stored) banner.hidden = false;
+    banner?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-consent]');
+      if (!btn) return;
+      const analytics = btn.dataset.consent === 'accept';
+      localStorage.setItem(KEY, JSON.stringify({ analytics, date: new Date().toISOString() }));
+      banner.hidden = true;
+      if (analytics) (window as any).__loadAnalytics?.();
+    });
+  </script>
+)}
+
+<style>
+  .cookie-banner {
+    position: fixed;
+    left: 1rem; right: 1rem; bottom: 1rem;
+    z-index: 60;
+    max-width: 560px;
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--line-dark);
+    font-size: var(--fs-sm);
+  }
+  .cookie-banner a { color: var(--yellow); }
+  .cookie-banner__actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+</style>

@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Button from '@/components/ui/Button.astro';
+import TechArt from '@/components/ui/TechArt.astro';
+import { nav } from '@/config/site';
+---
+<BaseLayout title="Página não encontrada" description="A página que procura não existe." noindex>
+  <section class="nf on-dark grid-bg">
+    <div class="container nf__inner">
+      <div>
+        <p class="eyebrow">Erro 404</p>
+        <h1>Circuito interrompido</h1>
+        <p class="lead">A página que procura não existe ou mudou de endereço.</p>
+        <div class="nf__actions">
+          <Button href="/" icon="arrow">Voltar ao início</Button>
+          <Button href="/contactos/" variant="secondary">Contactos</Button>
+        </div>
+        <ul class="nf__links">
+          {nav.slice(1).map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="nf__art" aria-hidden="true"><TechArt variant="coil" /></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf { padding-block: var(--space-9); min-height: 70vh; display: grid; align-items: center; }
+  .nf__inner { display: grid; gap: var(--space-7); align-items: center; }
+  .nf__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .nf__links { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
+  .nf__links a { color: var(--text-on-dark); }
+  .nf__art { max-width: 360px; }
+  @media (min-width: 900px) { .nf__inner { grid-template-columns: 1.2fr 1fr; } }
+</style>

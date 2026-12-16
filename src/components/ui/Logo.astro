@@ -1,0 +1,40 @@
+---
+/**
+ * Logótipo oficial Eletrel (vetorizado a partir de src/assets/brand/logo-original.png).
+ * Versão horizontal: marca "e" + palavra "eletrel".
+ *   variant="dark"  → palavra no cinzento oficial (fundos claros)
+ *   variant="light" → palavra em cinzento claro (fundos escuros)
+ */
+import { MARK_PATHS, MARK_VIEWBOX, WORD_PATH, WORD_VIEWBOX } from '@/assets/brand/logo-paths';
+
+interface Props {
+  variant?: 'dark' | 'light';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+const { variant = 'dark', size = 'md', class: className } = Astro.props;
+---
+<span class:list={['logo', `logo--${variant}`, `logo--${size}`, className]} role="img" aria-label="Eletrel">
+  <svg class="logo__mark" viewBox={MARK_VIEWBOX} aria-hidden="true" focusable="false">
+    <path d={MARK_PATHS.join('')} fill="var(--yellow)" fill-rule="evenodd" />
+  </svg>
+  <svg class="logo__word" viewBox={WORD_VIEWBOX} aria-hidden="true" focusable="false">
+    <path d={WORD_PATH} fill="currentColor" fill-rule="evenodd" />
+  </svg>
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .logo__mark { height: 2.2em; width: auto; aspect-ratio: 910 / 852; flex: none; }
+  .logo__word { height: 1.05em; width: auto; aspect-ratio: 924 / 238; flex: none; color: var(--graphite); margin-top: 0.12em; }
+  .logo--light .logo__word { color: #c4c7c6; }
+  .logo--sm { font-size: 0.85rem; }
+  .logo--md { font-size: 1rem; }
+  .logo--lg { font-size: 1.3rem; }
+</style>

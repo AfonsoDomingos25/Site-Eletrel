@@ -1,0 +1,12 @@
+---
+/**
+ * Etiqueta "Conteúdo provisório". Desliga-se globalmente em
+ * src/config/site.ts → features.showDraftLabels = false.
+ */
+import { site } from '@/config/site';
+interface Props { label?: string }
+const { label = 'Conteúdo provisório' } = Astro.props;
+---
+{site.features.showDraftLabels && (
+  <span class="draft-tag" title="Texto proposto, a validar pela Eletrel">{label}</span>
+)}

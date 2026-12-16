@@ -1,0 +1,271 @@
+---
+/**
+ * Banner de cada serviço: fotografias da Eletrel a fazer o serviço (carrossel
+ * com ampliação) + faixa com os logótipos das marcas associadas.
+ * Os ficheiros vêm de src/content/servicos/<servico>/fotos/ e /marcas/.
+ * Pasta vazia → essa parte não aparece (ou aparece um aviso enquanto
+ * site.features.showDraftLabels estiver ligado).
+ */
+import { Image, getImage } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import type { Service } from '@/content/services';
+import { site } from '@/config/site';
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const { photos, brands } = service;
+const showHints = site.features.showDraftLabels;
+
+const large = await Promise.all(
+  photos.map((p) => getImage({ src: p.image, width: Math.min(1800, p.image.width), format: 'webp' })),
+);
+const marquee = brands.length >= 5;
+const folder = `src/content/servicos/${service.slug}`;
+---
+{(photos.length > 0 || brands.length > 0 || showHints) && (
+  <section class="media on-dark" aria-labelledby="media-title">
+    <div class="container">
+      <div class="media__head">
+        <div>
+          <p class="eyebrow">Na oficina</p>
+          <h2 id="media-title">{service.shortTitle} na Eletrel</h2>
+        </div>
+        {photos.length > 1 && (
+          <div class="media__nav">
+            <span class="media__count mono" aria-hidden="true"><span data-current>1</span> / {photos.length}</span>
+            <button type="button" class="media__btn" data-prev aria-label="Fotografia anterior"><Icon name="arrow" size={20} /></button>
+            <button type="button" class="media__btn" data-next aria-label="Fotografia seguinte"><Icon name="arrow" size={20} /></button>
+          </div>
+        )}
+      </div>
+
+      {photos.length > 0 ? (
+        <ul class:list={['media__track', { 'media__track--few': photos.length < 3 }]} data-track aria-label={`Fotografias: ${service.title}`}>
+          {photos.map((p, i) => (
+            <li class="media__slide">
+              <button type="button" class="media__open" data-open={i} data-full={large[i].src} data-alt={p.alt} aria-label={`Ampliar fotografia: ${p.alt}`}>
+                <Image src={p.image} alt={p.alt} widths={[400, 640, 960]} sizes="(min-width: 900px) 440px, 82vw" loading={i < 2 ? 'eager' : 'lazy'} class="media__img" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        showHints && (
+          <p class="media__hint"><Icon name="camera" size={18} /> <span>Fotografias a fornecer — colocar em <code>{folder}/fotos/</code></span></p>
+        )
+      )}
+    </div>
+
+    {brands.length > 0 ? (
+      <div class="brands">
+        <div class="container brands__inner">
+          <p id="brands-title" class="brands__label mono">Marcas</p>
+          <div class:list={['brands__viewport', { 'brands__viewport--marquee': marquee }]}>
+            <ul class="brands__list" style={marquee ? `--brands-duration:${brands.length * 3.2}s` : undefined}>
+              {brands.map((b) => (
+                <li>
+                  {b.svg ? (
+                    <img src={b.image.src} alt={b.name} width={b.image.width} height={b.image.height} loading="lazy" decoding="async" class="brands__logo" />
+                  ) : (
+                    <Image src={b.image} alt={b.name} height={88} loading="lazy" class="brands__logo" />
+                  )}
+                </li>
+              ))}
+              {marquee && brands.map((b) => (
+                <li aria-hidden="true">
+                  {b.svg ? (
+                    <img src={b.image.src} alt="" width={b.image.width} height={b.image.height} loading="lazy" decoding="async" class="brands__logo" />
+                  ) : (
+                    <Image src={b.image} alt="" height={88} loading="lazy" class="brands__logo" />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    ) : (
+      showHints && (
+        <div class="container">
+          <p class="media__hint"><Icon name="diamond" size={18} /> <span>Logótipos das marcas a fornecer — colocar em <code>{folder}/marcas/</code></span></p>
+        </div>
+      )
+    )}
+
+    {photos.length > 0 && (
+      <dialog class="lightbox" data-lightbox aria-label="Fotografia ampliada">
+        <figure>
+          <img data-lb-img alt="" />
+          <figcaption data-lb-cap></figcaption>
+        </figure>
+        <button type="button" class="lightbox__close" data-lb-close aria-label="Fechar"><Icon name="close" size={22} /></button>
+        {photos.length > 1 && (
+          <>
+            <button type="button" class="lightbox__arrow lightbox__arrow--prev" data-lb-prev aria-label="Fotografia anterior"><Icon name="arrow" size={22} /></button>
+            <button type="button" class="lightbox__arrow" data-lb-next aria-label="Fotografia seguinte"><Icon name="arrow" size={22} /></button>
+          </>
+        )}
+      </dialog>
+    )}
+  </section>
+)}
+
+<style>
+  .media { background: var(--ink); color: var(--text-on-dark); padding-block: var(--space-8) 0; overflow: hidden; }
+  .media__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-6); }
+  .media__head h2 { color: var(--white); }
+  .media__nav { display: flex; align-items: center; gap: var(--space-2); }
+  .media__count { font-size: var(--fs-sm); color: var(--text-on-dark-muted); margin-right: var(--space-2); }
+  .media__btn, .lightbox__arrow, .lightbox__close {
+    display: grid; place-items: center;
+    width: 46px; height: 46px;
+    color: var(--white);
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .media__btn:hover, .lightbox__arrow:hover, .lightbox__close:hover { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
+  .media__btn:disabled { opacity: 0.35; pointer-events: none; }
+  [data-prev] :global(svg), .lightbox__arrow--prev :global(svg) { transform: scaleX(-1); }
+
+  .media__track {
+    list-style: none;
+    display: flex;
+    gap: var(--space-4);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-bottom: var(--space-2);
+  }
+  .media__track::-webkit-scrollbar { display: none; }
+  .media__slide { flex: 0 0 min(82vw, 440px); scroll-snap-align: start; }
+  .media__track--few .media__slide { flex-basis: min(82vw, 560px); }
+  .media__open {
+    display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+    aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-lg); background: var(--steel);
+  }
+  .media__img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s cubic-bezier(.2,.7,.2,1); }
+  .media__open:hover .media__img { transform: scale(1.04); }
+  .media__open:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+  .media__hint {
+    display: flex; align-items: flex-start; gap: 0.6em;
+    padding: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-6);
+    font-family: var(--font-mono); font-size: var(--fs-xs);
+    color: var(--yellow);
+    border: 1px dashed rgba(250, 221, 6, 0.45);
+    border-radius: var(--radius);
+  }
+  .media__hint :global(svg) { flex: none; margin-top: 0.1em; }
+  .media__hint code { color: var(--text-on-dark); word-break: break-all; }
+
+  /* Faixa de marcas */
+  .brands { margin-top: var(--space-8); background: var(--white); border-top: 4px solid var(--yellow); border-bottom: 1px solid var(--line); }
+  .brands__inner { display: flex; align-items: center; gap: var(--space-6); padding-block: var(--space-5); }
+  .brands__label { flex: none; font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+  .brands__viewport { flex: 1; min-width: 0; overflow: hidden; }
+  .brands__list { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-7, 2.5rem); }
+  .brands__viewport--marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .brands__viewport--marquee .brands__list {
+    flex-wrap: nowrap; width: max-content;
+    animation: brands-scroll var(--brands-duration, 30s) linear infinite;
+  }
+  .brands__viewport--marquee:hover .brands__list { animation-play-state: paused; }
+  .brands__list li { flex: none; display: grid; place-items: center; }
+  .brands__logo {
+    height: 44px; width: auto; max-width: 150px; object-fit: contain;
+    filter: grayscale(1); opacity: 0.7;
+    transition: filter 0.25s, opacity 0.25s;
+  }
+  .brands__list li:hover .brands__logo { filter: none; opacity: 1; }
+  @keyframes brands-scroll { to { transform: translateX(calc(-50% - var(--space-7, 2.5rem) / 2)); } }
+  @media (max-width: 640px) {
+    .brands__inner { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+    .brands__logo { height: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brands__viewport--marquee { mask-image: none; }
+    .brands__viewport--marquee .brands__list { animation: none; flex-wrap: wrap; width: auto; }
+    .brands__viewport--marquee .brands__list li[aria-hidden] { display: none; }
+  }
+  .media:not(:has(.brands)) { padding-bottom: var(--space-8, 3.5rem); }
+
+  /* Ampliação */
+  .lightbox {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: rgba(10, 11, 13, 0.94);
+    color: var(--white);
+  }
+  .lightbox[open] { display: grid; place-items: center; }
+  .lightbox::backdrop { background: transparent; }
+  .lightbox figure { margin: 0; display: grid; gap: var(--space-3); justify-items: center; padding: 64px 16px; }
+  .lightbox img { max-width: min(92vw, 1600px); max-height: calc(100dvh - 160px); width: auto; height: auto; border-radius: var(--radius); }
+  .lightbox figcaption { font-family: var(--font-mono); font-size: var(--fs-sm); color: var(--text-on-dark-muted); text-align: center; }
+  .lightbox__close { position: absolute; top: 16px; right: 16px; }
+  .lightbox__arrow { position: absolute; top: 50%; right: 16px; translate: 0 -50%; background: rgba(0, 0, 0, 0.4); }
+  .lightbox__arrow--prev { right: auto; left: 16px; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.media').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]');
+    if (!track) return;
+    const slides = [...track.querySelectorAll<HTMLElement>('.media__slide')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-next]');
+    const current = root.querySelector('[data-current]');
+
+    const index = () => {
+      const left = track.scrollLeft;
+      let best = 0;
+      slides.forEach((s, i) => { if (Math.abs(s.offsetLeft - track.offsetLeft - left) < Math.abs(slides[best].offsetLeft - track.offsetLeft - left)) best = i; });
+      return best;
+    };
+    const update = () => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (prev) prev.disabled = track.scrollLeft <= 4;
+      if (next) next.disabled = atEnd;
+      if (current) current.textContent = String(atEnd ? slides.length : index() + 1);
+    };
+    const go = (dir: number) => {
+      const target = slides[Math.max(0, Math.min(slides.length - 1, index() + dir))];
+      track.scrollTo({ left: target.offsetLeft - track.offsetLeft });
+    };
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    addEventListener('resize', update);
+    update();
+
+    // Ampliação (lightbox)
+    const dialog = root.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dialog) return;
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dialog.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const openers = [...root.querySelectorAll<HTMLButtonElement>('[data-open]')];
+    let at = 0;
+    const show = (i: number) => {
+      at = (i + openers.length) % openers.length;
+      img.src = openers[at].dataset.full!;
+      img.alt = openers[at].dataset.alt!;
+      cap.textContent = `${openers[at].dataset.alt} · ${at + 1}/${openers.length}`;
+    };
+    openers.forEach((b, i) => b.addEventListener('click', () => { show(i); dialog.showModal(); }));
+    dialog.querySelector('[data-lb-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(at - 1));
+    dialog.querySelector('[data-lb-next]')?.addEventListener('click', () => show(at + 1));
+    dialog.addEventListener('click', (e) => { if (e.target === dialog || (e.target as HTMLElement).tagName === 'FIGURE') dialog.close(); });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(at - 1);
+      if (e.key === 'ArrowRight') show(at + 1);
+    });
+    dialog.addEventListener('close', () => openers[at]?.focus());
+  });
+</script>

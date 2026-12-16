@@ -1,0 +1,27 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 'h1' | 'h2' | 'h3';
+  align?: 'left' | 'center';
+  draft?: boolean;
+  id?: string;
+}
+const { eyebrow, title, lead, level = 'h2', align = 'left', draft = false, id } = Astro.props;
+const Tag = level;
+import Draft from './Draft.astro';
+---
+<header class:list={['sh', `sh--${align}`]} data-reveal>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag id={id}>{title}</Tag>
+  {lead && <p class="lead">{lead} {draft && <Draft />}</p>}
+  <slot />
+</header>
+
+<style>
+  .sh { margin-bottom: var(--space-7); max-width: 760px; }
+  .sh--center { margin-inline: auto; text-align: center; }
+  .sh--center .eyebrow { justify-content: center; }
+  .sh--center .lead { margin-inline: auto; }
+</style>

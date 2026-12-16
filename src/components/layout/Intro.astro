@@ -1,0 +1,260 @@
+---
+/**
+ * Animação de entrada: uma corrente elétrica percorre o contorno do "e",
+ * o logótipo "acende" e a palavra "eletrel" aparece; depois revela o site.
+ *
+ * - Só aparece na primeira página aberta em cada sessão (sessionStorage).
+ * - Não aparece com "reduzir movimento" ativo no sistema.
+ * - Clique, toque ou qualquer tecla salta a animação.
+ * - Sem JavaScript nunca é mostrada (a classe .intro é adicionada no <head>).
+ * Para desativar de vez: site.features.intro = false em src/config/site.ts.
+ */
+import { MARK_PATHS, WORD_PATH, WORD_VIEWBOX } from '@/assets/brand/logo-paths';
+---
+<div class="intro-overlay" aria-hidden="true" data-intro>
+  <canvas class="intro__sparks" data-intro-canvas></canvas>
+  <div class="intro__stage">
+    <div class="intro__halo"></div>
+    <svg class="intro__mark" viewBox="-40 -40 990 932" focusable="false">
+      <defs>
+        <filter id="intro-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="9" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+        <filter id="intro-glow-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="14" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <path class="intro__fill" d={MARK_PATHS.join('')} fill-rule="evenodd" />
+      {MARK_PATHS.map((d) => <path class="intro__wire" d={d} pathLength="1" />)}
+      {MARK_PATHS.map((d) => <path class="intro__trail" d={d} pathLength="1" filter="url(#intro-glow-soft)" data-intro-trail />)}
+      {MARK_PATHS.map((d) => <path class="intro__spark" d={d} pathLength="1" filter="url(#intro-glow)" data-intro-spark />)}
+    </svg>
+    <svg class="intro__word" viewBox={WORD_VIEWBOX} focusable="false">
+      <path d={WORD_PATH} fill-rule="evenodd" />
+    </svg>
+  </div>
+</div>
+
+<style is:global>
+  .intro-overlay { display: none; }
+  html.intro { overflow: hidden; }
+  html.intro .intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(250, 221, 6, 0.05), transparent 60%),
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+      #0e0f11;
+    cursor: pointer;
+    /* Rede de segurança: se o script falhar, a camada desaparece sozinha */
+    animation: intro-failsafe 0.4s ease 6s forwards;
+  }
+  .intro-overlay.is-leaving {
+    opacity: 0;
+    transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .intro-overlay.is-leaving .intro__stage { transform: scale(1.06); }
+  @keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
+
+  .intro__sparks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .intro__stage {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: clamp(1.25rem, 3vw, 2rem);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .intro__halo {
+    position: absolute;
+    left: 50%;
+    top: 38%;
+    width: 160%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 221, 6, 0.28), rgba(250, 221, 6, 0.06) 40%, transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .intro__mark { width: clamp(150px, 34vw, 250px); height: auto; overflow: visible; }
+  .intro__fill { fill: #fadd06; opacity: 0; }
+  .intro__wire { fill: none; stroke: #fadd06; stroke-opacity: 0.16; stroke-width: 3; }
+  .intro__trail {
+    fill: none;
+    stroke: #fadd06;
+    stroke-width: 7;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  .intro__spark {
+    fill: none;
+    stroke: #fffbe0;
+    stroke-width: 12;
+    stroke-linecap: round;
+    stroke-dasharray: 0 1;
+    opacity: 0;
+  }
+  .intro__word {
+    width: clamp(120px, 26vw, 200px);
+    height: auto;
+    fill: #c4c7c6;
+    opacity: 0;
+    transform: translateY(10px);
+    clip-path: inset(0 100% 0 0);
+  }
+</style>
+
+<script>
+  const overlay = document.querySelector<HTMLElement>('[data-intro]');
+  const root = document.documentElement;
+
+  if (overlay && root.classList.contains('intro')) {
+    try { sessionStorage.setItem('eletrel-intro', '1'); } catch {}
+    run(overlay);
+  } else {
+    overlay?.remove();
+  }
+
+  function run(overlay: HTMLElement) {
+    const canvas = overlay.querySelector<HTMLCanvasElement>('[data-intro-canvas]')!;
+    const ctx = canvas.getContext('2d');
+    const trails = [...overlay.querySelectorAll<SVGPathElement>('[data-intro-trail]')];
+    const sparks = [...overlay.querySelectorAll<SVGPathElement>('[data-intro-spark]')];
+    const fill = overlay.querySelector<SVGPathElement>('.intro__fill')!;
+    const word = overlay.querySelector<SVGSVGElement>('.intro__word')!;
+    const halo = overlay.querySelector<HTMLElement>('.intro__halo')!;
+    const svg = overlay.querySelector<SVGSVGElement>('.intro__mark')!;
+    const lengths = sparks.map((p) => p.getTotalLength());
+
+    // Linha temporal (ms)
+    const T_START = 250, T_TRAVEL = 1250, T_IGNITE = T_START + T_TRAVEL, T_WORD = T_IGNITE + 250, T_OUT = 3400;
+    const SPARK_LEN = 0.05;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const resize = () => {
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener('resize', resize);
+
+    type P = { x: number; y: number; vx: number; vy: number; life: number; max: number; hot: boolean };
+    const parts: P[] = [];
+    const emit = (x: number, y: number, n: number, speed: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = speed * (0.3 + Math.random());
+        const max = 18 + Math.random() * 26;
+        parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, life: max, max, hot: Math.random() < 0.4 });
+      }
+    };
+    const toScreen = (path: SVGPathElement, t: number) => {
+      const pt = path.getPointAtLength(t * lengths[sparks.indexOf(path)]);
+      const m = svg.getScreenCTM();
+      return m ? new DOMPoint(pt.x, pt.y).matrixTransform(m) : null;
+    };
+
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    let ignited = false, wordShown = false, leaving = false, raf = 0;
+    const t0 = performance.now();
+
+    const ignite = () => {
+      ignited = true;
+      sparks.forEach((s) => (s.style.opacity = '0'));
+      fill.animate(
+        [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0.25, offset: 0.24 }, { opacity: 1, offset: 0.4 }, { opacity: 0.6, offset: 0.55 }, { opacity: 1 }],
+        { duration: 520, easing: 'linear', fill: 'forwards' },
+      );
+      trails.forEach((t) => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 300, fill: 'forwards' }));
+      halo.animate(
+        [{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1.05)', offset: 0.25 }, { opacity: 0.45, transform: 'scale(1)' }],
+        { duration: 1100, easing: 'ease-out', fill: 'forwards' },
+      );
+      // Faíscas espalhadas por todo o contorno
+      sparks.forEach((s) => {
+        for (let i = 0; i < 14; i++) {
+          const p = toScreen(s, Math.random());
+          if (p) emit(p.x, p.y, 3, 3.2);
+        }
+      });
+    };
+    const showWord = () => {
+      wordShown = true;
+      word.animate(
+        [{ opacity: 0, transform: 'translateY(10px)', clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, transform: 'translateY(0)', clipPath: 'inset(0 0% 0 0)' }],
+        { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' },
+      );
+    };
+    const leave = () => {
+      if (leaving) return;
+      leaving = true;
+      overlay.classList.add('is-leaving');
+      setTimeout(() => {
+        cancelAnimationFrame(raf);
+        removeEventListener('resize', resize);
+        overlay.remove();
+        root.classList.remove('intro');
+      }, 600);
+    };
+
+    const frame = (now: number) => {
+      const t = now - t0;
+      // Corrente a percorrer o contorno
+      if (!ignited && t >= T_START) {
+        const p = ease(Math.min(1, (t - T_START) / T_TRAVEL));
+        trails.forEach((tr) => (tr.style.strokeDashoffset = String(1 - p)));
+        sparks.forEach((s) => {
+          s.style.opacity = '1';
+          s.style.strokeDasharray = `${SPARK_LEN} ${1 - SPARK_LEN}`;
+          s.style.strokeDashoffset = String(SPARK_LEN - p);
+          const head = toScreen(s, Math.min(p, 0.999));
+          if (head) emit(head.x, head.y, 2, 2.2);
+        });
+        // tremeluzir da corrente
+        sparks.forEach((s) => (s.style.strokeWidth = String(9 + Math.random() * 7)));
+        if (p >= 1) ignite();
+      }
+      if (!wordShown && t >= T_WORD) showWord();
+      if (t >= T_OUT) leave();
+
+      // Partículas
+      if (ctx) {
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const q = parts[i];
+          q.life--;
+          if (q.life <= 0) { parts.splice(i, 1); continue; }
+          q.vy += 0.09; // gravidade
+          q.vx *= 0.97; q.vy *= 0.97;
+          const k = q.life / q.max;
+          ctx.strokeStyle = q.hot ? `rgba(255,251,224,${k})` : `rgba(250,221,6,${k})`;
+          ctx.lineWidth = 1.6 * k + 0.4;
+          ctx.beginPath();
+          ctx.moveTo(q.x, q.y);
+          q.x += q.vx; q.y += q.vy;
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+      if (!leaving || parts.length) raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+
+    // Saltar animação
+    const skip = () => leave();
+    overlay.addEventListener('click', skip);
+    addEventListener('keydown', skip, { once: true });
+    overlay.addEventListener('touchstart', skip, { passive: true });
+  }
+</script>

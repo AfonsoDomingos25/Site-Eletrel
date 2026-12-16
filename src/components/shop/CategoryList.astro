@@ -1,0 +1,21 @@
+---
+/**
+ * LOJA FUTURA — lista de categorias de produtos.
+ * Não é usado enquanto a loja estiver desligada.
+ */
+import type { ProductCategory } from '@/lib/shop/types';
+interface Props { categories: ProductCategory[]; current?: string }
+const { categories, current } = Astro.props;
+---
+<nav aria-label="Categorias de produtos">
+  <ul class="cat-list">
+    {categories.map((c) => (
+      <li><a href={`/loja/${c.slug}/`} aria-current={c.slug === current ? 'page' : undefined}>{c.name}</a></li>
+    ))}
+  </ul>
+</nav>
+<style>
+  .cat-list { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .cat-list a { display: inline-block; padding: 0.4em 0.9em; border: 1px solid var(--line); border-radius: 99px; text-decoration: none; }
+  .cat-list a[aria-current] { background: var(--ink); color: var(--white); border-color: var(--ink); }
+</style>

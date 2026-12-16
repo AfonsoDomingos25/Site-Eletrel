@@ -1,0 +1,155 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ContactForm from '@/components/forms/ContactForm.astro';
+import MapEmbed from '@/components/sections/MapEmbed.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { site, fullAddress } from '@/config/site';
+---
+<PageLayout
+  title="Contactos — morada, telefone e pedido de orçamento"
+  description="Contacte a Eletrel em Turquel, Alcobaça: 262 919 023 · 925 466 113 · geral@eletrel.pt. Segunda a sexta, 8h30–12h30 e 14h00–18h00. Peça orçamento online."
+  heading="Fale connosco"
+  eyebrow="Contactos"
+  intro="Peça um orçamento, tire dúvidas sobre um equipamento ou visite a nossa oficina em Turquel."
+  crumbs={[{ label: 'Contactos' }]}
+  art="bolt"
+>
+  <section class="section" aria-labelledby="formulario">
+    <div class="container contact">
+      <div class="contact__form" data-reveal>
+        <p class="eyebrow">Pedido de informação ou orçamento</p>
+        <h2 id="formulario">Envie-nos uma mensagem</h2>
+        <p class="muted">Indique, se possível, a marca, o modelo e a potência do equipamento. Respondemos em dias úteis.</p>
+        <ContactForm />
+      </div>
+
+      <aside class="contact__info" aria-labelledby="dados-contacto">
+        <div class="info-card on-dark">
+          <h2 id="dados-contacto" class="info-card__title">Dados de contacto</h2>
+          <ul class="info-list">
+            <li>
+              <Icon name="phone" size={22} />
+              <div>
+                <span class="info-list__label">Telefone</span>
+                {site.phones.map((p) => (
+                  <p><a href={p.href} class="info-list__big">{p.display}</a><small>{p.note}</small></p>
+                ))}
+              </div>
+            </li>
+            <li>
+              <Icon name="mail" size={22} />
+              <div>
+                <span class="info-list__label">Email</span>
+                <p><a href={`mailto:${site.email}`} class="info-list__big">{site.email}</a></p>
+              </div>
+            </li>
+            <li>
+              <Icon name="pin" size={22} />
+              <div>
+                <span class="info-list__label">Morada</span>
+                <address>{fullAddress}</address>
+                <a href={site.mapsUrl} target="_blank" rel="noopener noreferrer" class="info-list__link">
+                  Ver direções<span class="sr-only"> no Google Maps (abre numa nova janela)</span> →
+                </a>
+              </div>
+            </li>
+            <li>
+              <Icon name="clock" size={22} />
+              <div>
+                <span class="info-list__label">Horário</span>
+                <table class="hours">
+                  <caption class="sr-only">Horário de funcionamento</caption>
+                  <tbody>
+                    <tr><th scope="row">Segunda a sexta</th><td>{site.hours.slots[0]}<br />{site.hours.slots[1]}</td></tr>
+                    <tr><th scope="row">Sábado e domingo</th><td>Encerrado</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </li>
+          </ul>
+          <div class="info-social">
+            <span class="info-list__label">Redes sociais</span>
+            <ul>
+              {site.social.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer">
+                    <Icon name={s.icon} size={20} /> {s.name}<span class="sr-only"> (abre numa nova janela)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="localizacao">
+    <div class="container">
+      <div class="loc-head">
+        <div>
+          <p class="eyebrow">Localização</p>
+          <h2 id="localizacao">Onde estamos</h2>
+          <p class="muted">Em Turquel, concelho de Alcobaça. Traga o seu equipamento à oficina dentro do horário de funcionamento.</p>
+        </div>
+      </div>
+      <MapEmbed />
+    </div>
+  </section>
+
+  <section class="section section--tight quote-cta on-dark" aria-labelledby="orcamento">
+    <div class="container quote-cta__inner">
+      <div>
+        <h2 id="orcamento">Precisa de um orçamento rápido?</h2>
+        <p class="muted">Ligue-nos, descreva o equipamento e diga-nos o que se passa.</p>
+      </div>
+      <div class="quote-cta__actions">
+        {site.phones.map((p) => (
+          <a href={p.href} class="btn btn--primary btn--lg"><span>{p.display}</span></a>
+        ))}
+      </div>
+    </div>
+  </section>
+</PageLayout>
+
+<style>
+  .contact { display: grid; gap: var(--space-7); align-items: start; }
+  .contact__form h2 { font-size: var(--fs-xl); }
+  .contact__form > .muted { margin-bottom: var(--space-6); }
+  @media (min-width: 1000px) {
+    .contact { grid-template-columns: 1.5fr 1fr; gap: var(--space-8); }
+    .contact__info { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  }
+
+  .info-card { padding: var(--space-6) var(--space-5); border-radius: var(--radius-lg); border-top: 4px solid var(--yellow); }
+  .info-card__title { font-size: var(--fs-lg); margin-bottom: var(--space-5); }
+  .info-list { list-style: none; display: grid; gap: var(--space-5); }
+  .info-list > li { display: grid; grid-template-columns: 26px 1fr; gap: var(--space-4); padding-bottom: var(--space-5); border-bottom: 1px solid var(--line-dark); }
+  .info-list > li :global(svg) { color: var(--yellow); margin-top: 2px; }
+  .info-list__label { display: block; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-on-dark-muted); margin-bottom: var(--space-2); }
+  .info-list p { margin: 0 0 var(--space-2); }
+  .info-list small { display: block; font-size: 0.72rem; color: var(--text-on-dark-muted); }
+  .info-list__big { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--white); text-decoration: none; word-break: break-word; }
+  .info-list__big:hover { color: var(--yellow); }
+  .info-list address { font-style: normal; color: var(--white); }
+  .info-list__link { display: inline-block; margin-top: var(--space-2); color: var(--yellow); font-size: var(--fs-sm); }
+  .hours { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+  .hours th { text-align: left; font-weight: 400; color: var(--text-on-dark-muted); padding: 0.25rem 1rem 0.25rem 0; vertical-align: top; }
+  .hours td { color: var(--white); font-family: var(--font-mono); padding: 0.25rem 0; }
+  .info-social { margin-top: var(--space-5); }
+  .info-social ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .info-social a {
+    display: inline-flex; align-items: center; gap: 0.45em;
+    padding: 0.45em 0.8em; font-size: var(--fs-sm);
+    color: var(--white); text-decoration: none;
+    border: 1px solid var(--line-dark); border-radius: 99px;
+  }
+  .info-social a:hover { border-color: var(--yellow); color: var(--yellow); }
+
+  .loc-head { margin-bottom: var(--space-6); max-width: 640px; }
+
+  .quote-cta__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-5); }
+  .quote-cta h2 { font-size: var(--fs-xl); margin-bottom: var(--space-2); }
+  .quote-cta__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .quote-cta__actions .btn { font-family: var(--font-mono); }
+</style>

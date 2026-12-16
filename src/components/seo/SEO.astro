@@ -1,0 +1,86 @@
+---
+import { site } from '@/config/site';
+import { services } from '@/content/services';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  noindex?: boolean;
+  /** JSON-LD adicional específico da página (ex.: Service, BreadcrumbList). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+const { title, description, image = '/og-default.png', noindex = false, jsonLd } = Astro.props;
+
+const fullTitle = title.includes(site.name) ? title : `${title} | ${site.legalName}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL(image, site.url).href;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'ElectricalContractor'],
+  '@id': `${site.url}/#empresa`,
+  name: site.legalName,
+  alternateName: site.name,
+  description: site.shortDescription,
+  url: site.url,
+  email: site.email,
+  telephone: site.phones.map((p) => p.href.replace('tel:', '')),
+  foundingDate: site.foundingDate,
+  founder: [
+    { '@type': 'Person', name: 'Alexandra Domingos' },
+    { '@type': 'Person', name: 'Horácio Domingos' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.locality,
+    addressRegion: site.address.municipality,
+    ...(site.address.postalCode ? { postalCode: site.address.postalCode } : {}),
+    addressCountry: site.address.country,
+  },
+  hasMap: site.mapsUrl,
+  areaServed: ['Turquel', 'Alcobaça', 'Região Oeste'],
+  openingHoursSpecification: site.hours.schema.map((h) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: h.days,
+    opens: h.opens,
+    closes: h.closes,
+  })),
+  sameAs: site.social.map((s) => s.href),
+  makesOffer: services.map((s) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Service', name: s.title, url: `${site.url}/servicos/${s.slug}/` },
+  })),
+};
+const extra = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+<meta name="author" content={site.legalName} />
+<meta name="geo.region" content="PT-10" />
+<meta name="geo.placename" content={`${site.address.locality}, ${site.address.municipality}`} />
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_PT" />
+<meta property="og:site_name" content={site.legalName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={`${site.legalName} — ${site.tagline}`} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{site.features.searchConsoleVerification && (
+  <meta name="google-site-verification" content={site.features.searchConsoleVerification} />
+)}
+
+<script type="application/ld+json" set:html={JSON.stringify(business)} />
+{extra.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}

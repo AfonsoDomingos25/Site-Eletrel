@@ -1,0 +1,63 @@
+---
+import type { Service } from '@/content/services';
+import Icon from '../ui/Icon.astro';
+interface Props { service: Service; headingLevel?: 'h3' | 'h4'; delay?: number }
+const { service, headingLevel = 'h3', delay = 0 } = Astro.props;
+const H = headingLevel;
+---
+<article class="svc-card" data-reveal style={`--reveal-delay:${delay}s`}>
+  <div class="svc-card__top">
+    <span class="svc-card__icon"><Icon name={service.icon} size={30} /></span>
+    <span class="svc-card__code mono">{service.code}</span>
+  </div>
+  <H class="svc-card__title">
+    <a href={`/servicos/${service.slug}/`} class="svc-card__link">{service.title}</a>
+  </H>
+  <p class="svc-card__text">{service.summary}</p>
+  <span class="svc-card__more" aria-hidden="true">Saber mais <Icon name="arrow" size={16} /></span>
+</article>
+
+<style>
+  .svc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .svc-card::before {
+    content: '';
+    position: absolute;
+    left: -1px; top: -1px;
+    width: 48px; height: 4px;
+    background: var(--yellow);
+    border-top-left-radius: var(--radius);
+    transition: width 0.35s var(--ease);
+  }
+  .svc-card:hover, .svc-card:focus-within { border-color: var(--ink); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .svc-card:hover::before { width: calc(100% + 2px); border-top-right-radius: var(--radius); }
+  .svc-card__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+  .svc-card__icon {
+    display: inline-grid; place-items: center;
+    width: 56px; height: 56px;
+    background: var(--ink);
+    color: var(--yellow);
+    border-radius: var(--radius);
+  }
+  .svc-card__code { font-size: var(--fs-xs); color: var(--text-muted); letter-spacing: 0.08em; }
+  .svc-card__title { font-size: var(--fs-md); margin: 0; }
+  .svc-card__link { text-decoration: none; }
+  .svc-card__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .svc-card__text { color: var(--text-muted); font-size: var(--fs-sm); flex: 1; }
+  .svc-card__more {
+    display: inline-flex; align-items: center; gap: 0.4em;
+    font-family: var(--font-display); font-weight: 500; font-size: var(--fs-sm);
+    color: var(--ink);
+  }
+  .svc-card__more :global(svg) { transition: transform 0.2s var(--ease); }
+  .svc-card:hover .svc-card__more :global(svg) { transform: translateX(4px); }
+</style>

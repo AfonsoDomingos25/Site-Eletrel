@@ -1,0 +1,58 @@
+---
+/** Layout das páginas interiores: cabeçalho escuro com título, breadcrumbs e ilustração. */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs, { type Crumb } from '@/components/layout/Breadcrumbs.astro';
+import TechArt from '@/components/ui/TechArt.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  eyebrow?: string;
+  intro?: string;
+  crumbs: Crumb[];
+  art?: 'stator' | 'coil' | 'motor' | 'bolt';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, heading, eyebrow, intro, crumbs, art = 'stator', jsonLd, noindex } = Astro.props;
+---
+<BaseLayout title={title} description={description} jsonLd={jsonLd} noindex={noindex}>
+  <section class="page-hero on-dark grid-bg">
+    <div class="container page-hero__inner">
+      <div class="page-hero__text">
+        <Breadcrumbs items={crumbs} />
+        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+        <h1>{heading}</h1>
+        {intro && <p class="lead">{intro}</p>}
+        <slot name="hero-extra" />
+      </div>
+      <div class="page-hero__art" aria-hidden="true"><TechArt variant={art} /></div>
+    </div>
+  </section>
+  <slot />
+</BaseLayout>
+
+<style>
+  .page-hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-8) var(--space-8);
+  }
+  .page-hero::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--yellow) 0 120px, transparent 120px);
+  }
+  .page-hero__inner { display: grid; gap: var(--space-6); align-items: center; }
+  .page-hero__text :global(.crumbs) { margin-bottom: var(--space-6); }
+  .page-hero h1 { font-size: var(--fs-2xl); max-width: 18ch; }
+  .page-hero__art { display: none; opacity: 0.85; }
+  @media (min-width: 900px) {
+    .page-hero__inner { grid-template-columns: 1.4fr 1fr; }
+    .page-hero__art { display: block; max-width: 340px; justify-self: end; margin-block: -2rem; }
+    .page-hero h1 { font-size: var(--fs-3xl); }
+  }
+</style>

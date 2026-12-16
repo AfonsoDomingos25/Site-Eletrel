@@ -1,0 +1,60 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import FounderCard from '@/components/sections/FounderCard.astro';
+import ContactCTA from '@/components/sections/ContactCTA.astro';
+import { founders, team, sharedMission } from '@/content/team';
+---
+<PageLayout
+  title="Fundadores e Equipa"
+  description="Conheça Alexandra Domingos e Horácio Domingos, fundadores da Eletrel, Lda, empresa de bobinagem e eletromecânica em Turquel, Alcobaça."
+  heading="As pessoas por trás da Eletrel"
+  eyebrow="Fundadores e equipa"
+  intro="Uma empresa familiar e técnica, fundada em 2018 por Alexandra Domingos e Horácio Domingos."
+  crumbs={[{ label: 'Equipa' }]}
+  art="coil"
+>
+  <section class="section" aria-labelledby="fundadores">
+    <div class="container">
+      <SectionHeading eyebrow="Fundadores" title="Quem fundou a Eletrel" id="fundadores" />
+      <div class="mission-strip" data-reveal>
+        <span class="mono">Função</span>
+        <p>{sharedMission}</p>
+      </div>
+      <div class="founders">
+        {founders.map((p) => <FounderCard person={p} detailed headingLevel="h3" />)}
+      </div>
+    </div>
+  </section>
+
+  {team.length > 0 && (
+    <section class="section section--white" aria-labelledby="equipa">
+      <div class="container">
+        <SectionHeading eyebrow="Equipa" title="A nossa equipa" id="equipa" />
+        <div class="team-grid">
+          {team.map((p) => <FounderCard person={p} headingLevel="h3" />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <ContactCTA title="Fale diretamente connosco" text="Atendimento próximo, de segunda a sexta-feira. Ligue, envie email ou visite a oficina em Turquel." />
+</PageLayout>
+
+<style>
+  .mission-strip {
+    display: grid;
+    gap: var(--space-2);
+    margin-bottom: var(--space-7);
+    padding: var(--space-5);
+    background: var(--ink);
+    border-left: 4px solid var(--yellow);
+    border-radius: var(--radius);
+    color: var(--white);
+  }
+  .mission-strip .mono { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.12em; color: var(--yellow); }
+  .mission-strip p { font-family: var(--font-display); font-size: var(--fs-lg); margin: 0; }
+  .founders { display: grid; gap: var(--space-6); }
+  .team-grid { display: grid; gap: var(--space-5); }
+  @media (min-width: 720px) { .team-grid { grid-template-columns: repeat(3, 1fr); } }
+</style>

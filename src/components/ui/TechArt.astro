@@ -1,0 +1,100 @@
+---
+/**
+ * Ilustrações técnicas em linha (estilo "desenho técnico") usadas no lugar
+ * de fotografias enquanto estas não forem fornecidas, e como elemento gráfico.
+ *  - stator: corte de um estator de motor com ranhuras e enrolamento
+ *  - coil:   bobina / espira
+ *  - motor:  vista lateral de um motor elétrico
+ *  - bolt:   raio do logótipo em grelha
+ */
+interface Props {
+  variant?: 'stator' | 'coil' | 'motor' | 'bolt';
+  class?: string;
+  tone?: 'dark' | 'light';
+}
+const { variant = 'stator', class: className, tone = 'dark' } = Astro.props;
+
+const slots = Array.from({ length: 24 }, (_, i) => (i * 360) / 24);
+const turns = Array.from({ length: 9 }, (_, i) => i);
+---
+<svg
+  class:list={['tech-art', `tech-art--${tone}`, className]}
+  viewBox="0 0 400 400"
+  aria-hidden="true"
+  focusable="false"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  {variant === 'stator' && (
+    <g fill="none" stroke-linecap="round">
+      <circle cx="200" cy="200" r="170" class="ta-line" stroke-dasharray="2 6" />
+      <circle cx="200" cy="200" r="150" class="ta-line-strong" />
+      <circle cx="200" cy="200" r="92" class="ta-line-strong" />
+      {slots.map((a) => (
+        <g transform={`rotate(${a} 200 200)`}>
+          <path d="M200 108 v-30 a7 7 0 0 1 14 0 v30" class="ta-line" transform="translate(-7 0)" />
+        </g>
+      ))}
+      <circle cx="200" cy="200" r="84" class="ta-accent-soft" />
+      <circle cx="200" cy="200" r="60" class="ta-line" />
+      <circle cx="200" cy="200" r="16" class="ta-accent" />
+      <path d="M200 30 v30 M200 340 v30 M30 200 h30 M340 200 h30" class="ta-line" />
+      <path d="M78 78 l20 20 M322 78 l-20 20" class="ta-line" stroke-dasharray="3 4" />
+      <path d="M218 150 L190 202 h22 l-14 48 l40 -62 h-22 l14 -38 z" class="ta-accent-fill" />
+      <text x="214" y="26" class="ta-label">Ø 300</text>
+      <text x="350" y="196" class="ta-label">A</text>
+      <text x="40" y="196" class="ta-label">A'</text>
+    </g>
+  )}
+  {variant === 'coil' && (
+    <g fill="none" stroke-linecap="round">
+      <rect x="70" y="120" width="260" height="160" rx="10" class="ta-line" stroke-dasharray="2 6" />
+      {turns.map((t) => (
+        <ellipse cx={110 + t * 22.5} cy="200" rx="14" ry="62" class={t % 2 ? 'ta-line-strong' : 'ta-accent'} />
+      ))}
+      <path d="M40 200 h56 M304 200 h56" class="ta-line-strong" />
+      <circle cx="40" cy="200" r="5" class="ta-accent-fill" />
+      <circle cx="360" cy="200" r="5" class="ta-accent-fill" />
+      <path d="M110 300 v20 h180 v-20" class="ta-line" />
+      <text x="178" y="340" class="ta-label">N espiras</text>
+    </g>
+  )}
+  {variant === 'motor' && (
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="80" y="130" width="200" height="140" rx="14" class="ta-line-strong" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <path d={`M${100 + i * 22} 130 v140`} class="ta-line" />
+      ))}
+      <rect x="280" y="160" width="30" height="80" rx="4" class="ta-line-strong" />
+      <path d="M310 200 h60" class="ta-accent" />
+      <rect x="140" y="96" width="80" height="34" rx="4" class="ta-line-strong" />
+      <path d="M104 270 v24 h40 v-24 M216 270 v24 h40 v-24" class="ta-line-strong" />
+      <path d="M60 310 h300" class="ta-line" stroke-dasharray="4 6" />
+      <path d="M187 104 l-10 12 h8 l-6 10 l14 -14 h-8 l6 -8 z" class="ta-accent-fill" />
+    </g>
+  )}
+  {variant === 'bolt' && (
+    <g fill="none">
+      <path d="M40 300 L190 205 l-18 36 L360 120 L212 214 l18 -36 z" class="ta-accent-fill" />
+      <path d="M40 300 L190 205 l-18 36 L360 120 L212 214 l18 -36 z" class="ta-line-strong" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .tech-art { width: 100%; height: auto; }
+  .tech-art .ta-line { stroke-width: 1.2; }
+  .tech-art .ta-line-strong { stroke-width: 2; }
+  .tech-art .ta-accent { stroke: var(--yellow); stroke-width: 2.5; }
+  .tech-art .ta-accent-soft { stroke: var(--yellow); stroke-width: 6; opacity: 0.35; }
+  .tech-art .ta-accent-fill { fill: var(--yellow); stroke: none; }
+  .tech-art .ta-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; stroke: none; }
+
+  .tech-art--dark .ta-line { stroke: rgba(255, 255, 255, 0.28); }
+  .tech-art--dark .ta-line-strong { stroke: rgba(255, 255, 255, 0.6); }
+  .tech-art--dark .ta-label { fill: rgba(255, 255, 255, 0.5); }
+
+  .tech-art--light .ta-line { stroke: rgba(22, 24, 27, 0.25); }
+  .tech-art--light .ta-line-strong { stroke: rgba(22, 24, 27, 0.7); }
+  .tech-art--light .ta-label { fill: rgba(22, 24, 27, 0.55); }
+  .tech-art--light .ta-accent { stroke: var(--yellow-600); }
+</style>

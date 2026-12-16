@@ -1,0 +1,48 @@
+---
+/**
+ * Mapa Google com consentimento: o iframe só é carregado depois do clique,
+ * para não enviar dados ao Google sem autorização (RGPD).
+ */
+import { site, fullAddress } from '@/config/site';
+import Icon from '../ui/Icon.astro';
+const src = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsEmbedQuery)}&output=embed`;
+---
+<div class="map" data-map data-src={src}>
+  <div class="map__placeholder grid-bg on-dark" data-map-placeholder>
+    <Icon name="pin" size={40} class="map__pin" />
+    <p class="map__addr">{fullAddress}</p>
+    <p class="muted map__note">Ao carregar o mapa, serão enviados dados ao Google. Consulte a nossa <a href="/politica-de-cookies/">Política de Cookies</a>.</p>
+    <div class="map__actions">
+      <button type="button" class="btn btn--primary" data-map-load>Mostrar mapa</button>
+      <a class="btn btn--secondary" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+        Abrir no Google Maps<span class="sr-only"> (abre numa nova janela)</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((map) => {
+    map.querySelector('[data-map-load]')?.addEventListener('click', () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = map.dataset.src!;
+      iframe.title = 'Mapa com a localização da Eletrel em Turquel, Alcobaça';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.allowFullscreen = true;
+      map.querySelector('[data-map-placeholder]')?.remove();
+      map.appendChild(iframe);
+    });
+  });
+</script>
+
+<style>
+  .map { position: relative; width: 100%; height: clamp(360px, 45vw, 520px); border-radius: var(--radius-lg); overflow: hidden; background: var(--ink); }
+  .map :global(iframe) { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .map__placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; }
+  .map__placeholder :global(.map__pin) { color: var(--yellow); }
+  .map__addr { font-family: var(--font-display); font-size: var(--fs-lg); color: var(--white); margin: 0; max-width: 30ch; }
+  .map__note { font-size: var(--fs-xs); max-width: 40ch; }
+  .map__note a { color: var(--yellow); }
+  .map__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }
+</style>

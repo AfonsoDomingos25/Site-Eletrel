@@ -1,0 +1,77 @@
+---
+/**
+ * Ícones em linha (SVG inline, 24×24, stroke = currentColor).
+ * Desenhados para a Eletrel; acrescente novos ícones ao objeto `icons`.
+ */
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+  label?: string;
+  strokeWidth?: number;
+}
+const { name, size = 24, class: className, label, strokeWidth = 1.6 } = Astro.props;
+
+const icons: Record<string, string> = {
+  // Serviços
+  motor: '<rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3v4h-3M19 12h2.5M6 7V5h7v2M6 17v2M13 17v2"/><path d="M6.5 10v4M9.5 10v4M12.5 10v4"/>',
+  brake: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><path d="M6 6.5c1.4-1.2 3-1.9 4.6-2"/>',
+  pump: '<circle cx="9" cy="13" r="5"/><circle cx="9" cy="13" r="1.6"/><path d="M14 13h4V7h3M9 8V4h4"/><path d="M5 18.5 3 21h12l-2-2.5"/>',
+  generator: '<rect x="2.5" y="6" width="19" height="12" rx="1.5"/><path d="M12.5 8.5 9.5 12.5h3l-1.5 3"/><path d="M5 18v2M19 18v2M5.5 9h1.5M5.5 15h1.5M17 9h1.5"/>',
+  washer: '<rect x="3" y="9" width="8" height="10" rx="1.5"/><path d="M5 9V6h4v3M11 13h3l4-4 2.5 1"/><path d="M19 13l1.5 1.5M20 11l2 0M19 16l1 2"/><circle cx="7" cy="14" r="1.5"/>',
+  drill: '<path d="M4 7h11l2 2v2l-2 2H4z"/><path d="M17 10h4"/><path d="M7 13l-1.5 7h4L11 13"/><path d="M7 7V5h4v2"/>',
+  maintenance: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.4 1.4 0 0 0 2 2l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.4 2.4-2-2z"/>',
+  advice: '<path d="M4 5h16v10H9l-4 4v-4H4z"/><path d="M9 9.5h6M9 12h4"/>',
+  // Diferenciais
+  coil: '<path d="M3 12c1.2 0 1.2-4 2.4-4s1.2 8 2.4 8 1.2-8 2.4-8 1.2 8 2.4 8 1.2-8 2.4-8 1.2 8 2.4 8 1.2-4 2.4-4"/><path d="M2 12h1M21 12h1"/>',
+  factory: '<path d="M3 20V10l5 3V10l5 3V10l5 3V4h3v16z"/><path d="M7 17h2M12 17h2M17 17h2"/>',
+  tools: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3.5 17.5a1.4 1.4 0 0 0 2 2l5.8-5.8a4 4 0 0 0 5.4-5.4l-2.4 2.4-2-2z"/><path d="M16 16l4 4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+  eye: '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  diamond: '<path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8l4 4-4 4-4-4z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  // Contactos
+  phone: '<path d="M5 3.5h3.5l1.5 4.5-2.2 1.4a11 11 0 0 0 4.8 4.8l1.4-2.2 4.5 1.5V17a2 2 0 0 1-2 2A15.5 15.5 0 0 1 3 5.5a2 2 0 0 1 2-2z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  book: '<path d="M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4zM20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z"/>',
+  // Redes sociais
+  instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor"/>',
+  facebook: '<path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.5l.5-3.5h-3V9a.5.5 0 0 1 .5-.5z"/>',
+  linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6v3"/>',
+  // UI
+  arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
+  check: '<path d="M4.5 12.5l5 5 10-11"/>',
+  menu: '<path d="M3.5 7h17M3.5 12h17M3.5 17h17"/>',
+  close: '<path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/>',
+  alert: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16v.5"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.5"/>',
+  camera: '<path d="M3.5 8.5A1.5 1.5 0 0 1 5 7h2.5L9 5h6l1.5 2H19a1.5 1.5 0 0 1 1.5 1.5V18a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z"/><circle cx="12" cy="13" r="3.5"/>',
+  cart: '<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+};
+
+const body = icons[name] ?? icons.bolt;
+---
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  width={size}
+  height={size}
+  fill="none"
+  stroke="currentColor"
+  stroke-width={strokeWidth}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={className}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+  set:html={body}
+/>

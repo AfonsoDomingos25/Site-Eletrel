@@ -1,0 +1,188 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Draft from '@/components/ui/Draft.astro';
+import Differentiators from '@/components/sections/Differentiators.astro';
+import ContactCTA from '@/components/sections/ContactCTA.astro';
+import { story, timeline, mission, vision, values, positioning } from '@/content/about';
+
+const gallery = [
+  { alt: 'Oficina de bobinagem da Eletrel', needed: 'oficina de bobinagem', art: 'stator' as const },
+  { alt: 'Motor elétrico em reparação', needed: 'motor em rebobinagem', art: 'coil' as const },
+  { alt: 'Equipamentos e ferramentas elétricas à venda', needed: 'zona de venda de equipamentos', art: 'motor' as const },
+];
+---
+<PageLayout
+  title="Sobre Nós — história, missão e valores"
+  description="Conheça a Eletrel, Lda: empresa de bobinagem e eletromecânica fundada em março de 2018 em Turquel, Alcobaça, ao serviço da indústria da pedra e da cutelaria."
+  heading="Uma empresa técnica, feita para a indústria da região"
+  eyebrow="Sobre Nós"
+  intro="Desde 2018 em Turquel, Alcobaça: bobinagem, eletromecânica, reparação e venda de equipamentos elétricos."
+  crumbs={[{ label: 'Sobre Nós' }]}
+  art="motor"
+>
+  <!-- História -->
+  <section class="section" aria-labelledby="historia">
+    <div class="container about-story">
+      <div data-reveal>
+        <p class="eyebrow">História e origem</p>
+        <h2 id="historia">Como nasceu a Eletrel</h2>
+        <p class="lead">{story.lead}</p>
+        {story.paragraphs.map((p) => <p>{p}</p>)}
+        {story.draft && <Draft label="Texto proposto — validar" />}
+      </div>
+      <aside class="facts" data-reveal aria-label="Factos da empresa">
+        <dl>
+          <div><dt>Fundação</dt><dd>Março de 2018</dd></div>
+          <div><dt>Localização</dt><dd>Turquel, Alcobaça</dd></div>
+          <div><dt>Fundadores</dt><dd>Alexandra Domingos<br />Horácio Domingos</dd></div>
+          <div><dt>Especialização</dt><dd>Bobinagem e eletromecânica</dd></div>
+          <div><dt>Clientes</dt><dd>Empresas e particulares</dd></div>
+        </dl>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Linha temporal -->
+  <section class="section section--white" aria-labelledby="marcos">
+    <div class="container">
+      <SectionHeading eyebrow="Evolução" title="Principais marcos" id="marcos" lead="Os marcos assinalados como provisórios devem ser completados pela Eletrel." />
+      <ol class="timeline">
+        {timeline.map((t, i) => (
+          <li class:list={['timeline__item', { 'is-draft': t.draft }]} data-reveal style={`--reveal-delay:${i * 0.08}s`}>
+            <span class="timeline__year">{t.year}</span>
+            <h3>{t.title}</h3>
+            <p class="muted">{t.text}</p>
+            {t.draft && <Draft label="A preencher" />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Missão, visão, valores -->
+  <section class="section" aria-labelledby="mvv">
+    <div class="container">
+      <SectionHeading eyebrow="Missão, visão e valores" title="O que nos orienta" id="mvv" lead="Propostas redigidas a partir da função descrita pela empresa." draft />
+      <div class="mvv">
+        <article class="mvv__card mvv__card--dark on-dark" data-reveal>
+          <Icon name="target" size={32} class="mvv__icon" />
+          <h3>Missão</h3>
+          <p>{mission.text}</p>
+        </article>
+        <article class="mvv__card" data-reveal style="--reveal-delay:.08s">
+          <Icon name="eye" size={32} class="mvv__icon" />
+          <h3>Visão</h3>
+          <p>{vision.text}</p>
+        </article>
+        <article class="mvv__card mvv__values" data-reveal style="--reveal-delay:.16s">
+          <Icon name="diamond" size={32} class="mvv__icon" />
+          <h3>Valores</h3>
+          <ul class="values">
+            {values.items.map((v) => (
+              <li><strong>{v.title}</strong><span class="muted">{v.text}</span></li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Posicionamento -->
+  <section class="section section--white" aria-labelledby="posicionamento">
+    <div class="container position">
+      <div data-reveal>
+        <p class="eyebrow">Experiência e posicionamento</p>
+        <h2 id="posicionamento">Especialistas, com preços justos</h2>
+        <p class="lead">{positioning.text} {positioning.draft && <Draft />}</p>
+        <p>
+          Desde 2018 que acompanhamos de perto as empresas de Turquel e de Alcobaça. Trabalhamos para empresas e
+          para particulares, do motor de uma linha de produção à ferramenta usada em casa.
+        </p>
+      </div>
+      <ul class="pillars" data-reveal>
+        {positioning.pillars.map((p, i) => (
+          <li><span class="mono">0{i + 1}</span>{p}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Differentiators eyebrow="Diferenciais" title="O que nos distingue" lead="Uma oficina especializada, próxima e completa." />
+
+  <!-- Galeria -->
+  <section class="section" aria-labelledby="galeria">
+    <div class="container">
+      <SectionHeading eyebrow="Galeria" title="A nossa oficina" id="galeria" lead="Espaço reservado para fotografias reais da oficina, equipamentos e trabalhos." />
+      <div class="gallery">
+        {gallery.map((g) => (
+          <PhotoFrame alt={g.alt} needed={g.needed} art={g.art} ratio="4 / 3" />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContactCTA title="Vamos falar sobre o seu equipamento?" />
+</PageLayout>
+
+<style>
+  .about-story { display: grid; gap: var(--space-7); align-items: start; }
+  .facts {
+    background: var(--ink);
+    color: var(--text-on-dark);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5);
+    border-top: 4px solid var(--yellow);
+  }
+  .facts dl { margin: 0; display: grid; }
+  .facts div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line-dark); }
+  .facts div:last-child { border-bottom: 0; }
+  .facts dt { font-family: var(--font-mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--yellow); padding-top: 3px; }
+  .facts dd { margin: 0; color: var(--white); }
+  @media (min-width: 900px) { .about-story { grid-template-columns: 1.5fr 1fr; gap: var(--space-9); } }
+
+  .timeline { list-style: none; display: grid; gap: var(--space-5); position: relative; }
+  .timeline__item { position: relative; padding: var(--space-5); padding-top: var(--space-6); border-top: 2px solid var(--ink); }
+  .timeline__item::before {
+    content: '';
+    position: absolute; top: -8px; left: 0;
+    width: 14px; height: 14px;
+    background: var(--yellow);
+    border: 2px solid var(--ink);
+    transform: rotate(45deg);
+  }
+  .timeline__item.is-draft { border-top-style: dashed; border-top-color: var(--graphite); }
+  .timeline__year { display: block; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-xl); color: var(--ink); margin-bottom: var(--space-2); }
+  .timeline__item h3 { font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--space-2); }
+  @media (min-width: 720px) { .timeline { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .timeline { grid-template-columns: repeat(4, 1fr); } }
+
+  .mvv { display: grid; gap: var(--space-4); }
+  .mvv__card { padding: var(--space-6) var(--space-5); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .mvv__card--dark { background: var(--ink); border-color: var(--ink); }
+  .mvv__card :global(.mvv__icon) { color: var(--yellow-600); margin-bottom: var(--space-4); }
+  .mvv__card--dark :global(.mvv__icon) { color: var(--yellow); }
+  .mvv__card h3 { font-size: var(--fs-lg); font-weight: 700; }
+  .values { list-style: none; display: grid; gap: var(--space-3); }
+  .values li { display: grid; gap: 2px; font-size: var(--fs-sm); }
+  .values strong { color: var(--ink); }
+  @media (min-width: 900px) { .mvv { grid-template-columns: 1fr 1fr 1.2fr; } }
+
+  .position { display: grid; gap: var(--space-7); align-items: center; }
+  .pillars { list-style: none; display: grid; gap: var(--space-3); }
+  .pillars li {
+    display: flex; align-items: center; gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 500; color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper);
+  }
+  .pillars .mono { font-size: var(--fs-xs); color: var(--text-muted); }
+  .pillars li:first-child { background: var(--yellow); border-color: var(--yellow); }
+  .pillars li:first-child .mono { color: var(--ink); }
+  @media (min-width: 900px) { .position { grid-template-columns: 1.3fr 1fr; gap: var(--space-9); } }
+
+  .gallery { display: grid; gap: var(--space-4); }
+  @media (min-width: 720px) { .gallery { grid-template-columns: repeat(3, 1fr); } }
+</style>

@@ -1,0 +1,51 @@
+<?php
+/**
+ * EXEMPLO — endpoint do formulário de contacto para alojamento com PHP.
+ * DESLIGADO por omissão. Para ativar:
+ *   1. Copiar para public/api/contact.php (fica publicado em /api/contact.php)
+ *   2. Em src/config/site.ts definir: formEndpoint: '/api/contact.php'
+ *   3. Voltar a gerar o site (npm run build) e enviar a pasta dist/
+ *   4. Testar: o alojamento tem de permitir o envio de email com mail()
+ *      (ou substituir por PHPMailer + SMTP da conta geral@eletrel.pt).
+ */
+declare(strict_types=1);
+header('Content-Type: application/json; charset=utf-8');
+
+const TO = 'geral@eletrel.pt';
+const FROM = 'site@eletrel.pt'; // usar um endereço do próprio domínio
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo '{"ok":false}'; exit; }
+// Pedidos apenas do próprio site
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+if ($origin && !preg_match('#^https://(www\.)?eletrel\.pt$#', $origin)) { http_response_code(403); echo '{"ok":false}'; exit; }
+// Honeypot
+if (!empty($_POST['website'])) { echo '{"ok":true}'; exit; }
+
+$clean = fn(string $k, int $max) => trim(mb_substr(strip_tags((string)($_POST[$k] ?? '')), 0, $max));
+$nome = $clean('nome', 100);
+$email = filter_var($clean('email', 150), FILTER_VALIDATE_EMAIL);
+$telefone = $clean('telefone', 20);
+$assunto = $clean('assunto', 120);
+$mensagem = $clean('mensagem', 3000);
+$consent = !empty($_POST['consentimento']);
+
+$errors = [];
+if (mb_strlen($nome) < 2) $errors[] = 'nome';
+if (!$email) $errors[] = 'email';
+if ($telefone !== '' && !preg_match('/^[+0-9\s()-]{9,20}$/', $telefone)) $errors[] = 'telefone';
+if ($assunto === '') $errors[] = 'assunto';
+if (mb_strlen($mensagem) < 10) $errors[] = 'mensagem';
+if (!$consent) $errors[] = 'consentimento';
+if ($errors) { http_response_code(422); echo json_encode(['ok' => false, 'errors' => $errors]); exit; }
+
+// Evitar injeção de cabeçalhos
+$assunto = str_replace(["\r", "\n"], ' ', $assunto);
+$body = "Nome: $nome\nEmail: $email\nTelefone: " . ($telefone ?: '-') . "\nAssunto: $assunto\n\n$mensagem\n";
+$headers = [
+  'From: Website Eletrel <' . FROM . '>',
+  'Reply-To: ' . $email,
+  'Content-Type: text/plain; charset=UTF-8',
+];
+$ok = mail(TO, '=?UTF-8?B?' . base64_encode('[Site] ' . $assunto) . '?=', $body, implode("\r\n", $headers));
+http_response_code($ok ? 200 : 500);
+echo json_encode(['ok' => $ok]);

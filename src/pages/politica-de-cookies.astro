@@ -1,0 +1,58 @@
+---
+import LegalLayout from '@/layouts/LegalLayout.astro';
+import Draft from '@/components/ui/Draft.astro';
+import { site } from '@/config/site';
+const analytics = Boolean(site.features.analyticsId);
+---
+<LegalLayout
+  title="Política de Cookies"
+  description="Política de Cookies do website da Eletrel, Lda: que cookies são usados e como gerir o seu consentimento."
+  heading="Política de Cookies"
+  updated="dezembro de 2026"
+>
+  <p><Draft label="Modelo — rever antes de publicar" /></p>
+  <p>Cookies são pequenos ficheiros guardados no seu dispositivo quando visita um website. Esta página explica que cookies
+  e tecnologias semelhantes são usados em eletrel.pt.</p>
+
+  <h2>1. Cookies utilizados</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Tipo</th><th scope="col">Finalidade</th><th scope="col">Quando</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Estritamente necessários</td>
+          <td>Guardar as suas preferências de consentimento (armazenamento local <code>eletrel-consent</code>).</td>
+          <td>Apenas se escolher uma preferência</td>
+        </tr>
+        <tr>
+          <td>Mapa (Google Maps)</td>
+          <td>Mostrar a localização da empresa. O Google pode definir cookies próprios.</td>
+          <td>Só depois de clicar em «Mostrar mapa»</td>
+        </tr>
+        <tr>
+          <td>Estatística (Google Analytics)</td>
+          <td>Medir de forma agregada a utilização do website.</td>
+          <td>{analytics ? 'Só com o seu consentimento' : 'Não utilizado atualmente'}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>2. Gerir o consentimento</h2>
+  <p>Pode apagar as suas preferências e voltar a decidir a qualquer momento.</p>
+  <p><button type="button" class="btn btn--secondary" data-reset-consent>Repor preferências de cookies</button></p>
+  <p class="muted" role="status" aria-live="polite" data-reset-msg></p>
+  <p>Pode também bloquear ou apagar cookies nas definições do seu navegador.</p>
+
+  <h2>3. Mais informação</h2>
+  <p>Para questões sobre privacidade consulte a <a href="/politica-de-privacidade/">Política de Privacidade</a> ou
+  contacte-nos através de <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+</LegalLayout>
+
+<script>
+  document.querySelector('[data-reset-consent]')?.addEventListener('click', () => {
+    localStorage.removeItem('eletrel-consent');
+    const msg = document.querySelector('[data-reset-msg]');
+    if (msg) msg.textContent = 'Preferências apagadas. Ser-lhe-á pedido novamente o consentimento quando aplicável.';
+  });
+</script>

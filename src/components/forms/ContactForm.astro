@@ -1,0 +1,167 @@
+---
+/**
+ * Formulário de contacto.
+ * - Validação no cliente (HTML5 + mensagens próprias em português).
+ * - Envio: se site.features.formEndpoint estiver definido, faz POST para esse
+ *   endpoint (Formspree, Web3Forms, /api/contact.php, ...).
+ * - Sem endpoint configurado: NÃO simula o envio. Informa o visitante e
+ *   oferece enviar por email (mailto com os dados) ou ligar.
+ */
+import { site } from '@/config/site';
+import { services } from '@/content/services';
+import Icon from '../ui/Icon.astro';
+
+const subjects = ['Pedido de orçamento', 'Pedido de informação', ...services.map((s) => s.title), 'Outro assunto'];
+const endpoint = site.features.formEndpoint ?? '';
+---
+<form
+  class="cform"
+  novalidate
+  method="post"
+  action={endpoint || undefined}
+  data-contact-form
+  data-endpoint={endpoint}
+  data-email={site.email}
+  aria-describedby="cform-required"
+>
+  <p id="cform-required" class="cform__required">Campos assinalados com <span aria-hidden="true">*</span><span class="sr-only">asterisco</span> são obrigatórios.</p>
+
+  <div class="cform__row">
+    <div class="field">
+      <label for="cf-name">Nome <span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-name" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="cf-name-err" />
+      <p class="field__error" id="cf-name-err" data-error-for="nome"></p>
+    </div>
+    <div class="field">
+      <label for="cf-email">Email <span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="150" aria-describedby="cf-email-err" />
+      <p class="field__error" id="cf-email-err" data-error-for="email"></p>
+    </div>
+  </div>
+
+  <div class="cform__row">
+    <div class="field">
+      <label for="cf-phone">Telefone <span class="opt">(opcional)</span></label>
+      <input id="cf-phone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" pattern="^[+0-9\s()-]{9,20}$" aria-describedby="cf-phone-err" />
+      <p class="field__error" id="cf-phone-err" data-error-for="telefone"></p>
+    </div>
+    <div class="field">
+      <label for="cf-subject">Assunto <span class="req" aria-hidden="true">*</span></label>
+      <div class="select">
+        <select id="cf-subject" name="assunto" required aria-describedby="cf-subject-err">
+          <option value="">Selecione o assunto</option>
+          {subjects.map((s) => <option value={s}>{s}</option>)}
+        </select>
+      </div>
+      <p class="field__error" id="cf-subject-err" data-error-for="assunto"></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="cf-message">Mensagem <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="cf-message" name="mensagem" rows="6" required minlength="10" maxlength="3000" aria-describedby="cf-message-hint cf-message-err" placeholder="Descreva o equipamento (marca, modelo, potência) e o problema ou o que procura."></textarea>
+    <p class="field__hint" id="cf-message-hint"><span data-counter>0</span>/3000 caracteres</p>
+    <p class="field__error" id="cf-message-err" data-error-for="mensagem"></p>
+  </div>
+
+  <!-- Anti-spam (honeypot): campo invisível que só robots preenchem -->
+  <div class="hp" aria-hidden="true">
+    <label for="cf-website">Website</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field field--check">
+    <input id="cf-consent" name="consentimento" type="checkbox" required aria-describedby="cf-consent-err" />
+    <label for="cf-consent">
+      Autorizo a Eletrel a usar estes dados para responder ao meu pedido, nos termos da{' '}
+      <a href="/politica-de-privacidade/" target="_blank">Política de Privacidade<span class="sr-only"> (abre numa nova janela)</span></a>. <span class="req" aria-hidden="true">*</span>
+    </label>
+    <p class="field__error" id="cf-consent-err" data-error-for="consentimento"></p>
+  </div>
+
+  <div class="cform__actions">
+    <button type="submit" class="btn btn--primary btn--lg" data-submit>
+      <span data-submit-label>Enviar mensagem</span>
+      <Icon name="arrow" size={18} class="btn__icon" />
+    </button>
+  </div>
+
+  <div class="cform__status" role="status" aria-live="polite" tabindex="-1" data-status hidden></div>
+</form>
+
+<script>
+  import { initContactForm } from '@/scripts/contact-form';
+  initContactForm();
+</script>
+
+<style>
+  .cform { display: grid; gap: var(--space-5); }
+  .cform__required { font-size: var(--fs-sm); color: var(--text-muted); margin: 0; }
+  .cform__row { display: grid; gap: var(--space-5); }
+  @media (min-width: 640px) { .cform__row { grid-template-columns: 1fr 1fr; } }
+
+  .field { display: grid; gap: var(--space-2); }
+  .field label { font-weight: 500; font-size: var(--fs-sm); color: var(--ink); }
+  .req { color: var(--error); }
+  .opt { color: var(--text-muted); font-weight: 400; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 0.9rem;
+    background: var(--white);
+    border: 1.5px solid #cfcdc4;
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-base);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field textarea { resize: vertical; min-height: 150px; line-height: 1.5; }
+  .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--graphite); }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(250, 221, 6, 0.7);
+  }
+  .field [aria-invalid='true'] { border-color: var(--error); background: #fff8f7; }
+  .select { position: relative; }
+  .select select { appearance: none; padding-right: 2.5rem; cursor: pointer; }
+  .select::after {
+    content: '';
+    position: absolute; right: 1rem; top: 50%;
+    width: 8px; height: 8px;
+    border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .field__hint { font-size: var(--fs-xs); color: var(--text-muted); margin: 0; text-align: right; font-family: var(--font-mono); }
+  .field__error { font-size: var(--fs-sm); color: var(--error); margin: 0; min-height: 0; }
+  .field__error:empty { display: none; }
+
+  .field--check { grid-template-columns: 22px 1fr; align-items: start; column-gap: var(--space-3); }
+  .field--check input { width: 22px; height: 22px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--ink); cursor: pointer; }
+  .field--check label { font-weight: 400; color: var(--text); }
+  .field--check .field__error { grid-column: 2; }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .cform__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .cform [data-submit][aria-busy='true'] { opacity: 0.7; cursor: progress; }
+
+  .cform__status {
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+    border: 1px solid;
+    font-size: var(--fs-sm);
+  }
+  .cform__status:focus { outline: none; }
+  .cform__status[data-type='success'] { background: #eef7f1; border-color: var(--success); color: #1f5236; }
+  .cform__status[data-type='error'] { background: #fdf0ef; border-color: var(--error); color: #7a1a14; }
+  .cform__status[data-type='info'] { background: var(--yellow-100); border-color: var(--yellow-600); color: var(--ink); }
+  .cform__status :global(strong) { display: block; font-family: var(--font-display); font-size: var(--fs-base); margin-bottom: var(--space-2); }
+  .cform__status :global(.status-actions) { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-4); }
+  .cform__status :global(.status-actions a) {
+    display: inline-flex; align-items: center; min-height: 42px; padding: 0.5em 1em;
+    font-weight: 600; text-decoration: none; border-radius: var(--radius-sm);
+    background: var(--ink); color: var(--white);
+  }
+  .cform__status :global(.status-actions a.alt) { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+</style>

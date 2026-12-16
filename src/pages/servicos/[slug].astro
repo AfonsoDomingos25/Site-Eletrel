@@ -1,0 +1,164 @@
+---
+import PageLayout from '@/layouts/PageLayout.astro';
+import ServiceCard from '@/components/sections/ServiceCard.astro';
+import ContactCTA from '@/components/sections/ContactCTA.astro';
+import PhotoFrame from '@/components/ui/PhotoFrame.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Draft from '@/components/ui/Draft.astro';
+import ServiceMedia from '@/components/sections/ServiceMedia.astro';
+import { services, categories, processSteps, type Service } from '@/content/services';
+import { site } from '@/config/site';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const { Content } = service;
+const cover = service.photos[0];
+const category = categories.find((c) => c.slug === service.category)!;
+const related = services.filter((s) => s.category === service.category && s.slug !== service.slug).slice(0, 3);
+const others = related.length ? related : services.filter((s) => s.slug !== service.slug).slice(0, 3);
+const quoteHref = `/contactos/?assunto=${encodeURIComponent(service.title)}`;
+const artMap = { bobinagem: 'coil', equipamentos: 'motor', industria: 'stator' } as const;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: service.title,
+  description: service.summary,
+  serviceType: category.title,
+  provider: { '@id': `${site.url}/#empresa` },
+  areaServed: ['Turquel', 'Alcobaça'],
+  url: `${site.url}/servicos/${service.slug}/`,
+};
+---
+<PageLayout
+  title={service.seoTitle}
+  description={service.seoDescription}
+  heading={service.title}
+  eyebrow={`${category.code} · ${category.title}`}
+  intro={service.summary}
+  crumbs={[{ label: 'Serviços', href: '/servicos/' }, { label: service.shortTitle }]}
+  art={artMap[service.category]}
+  jsonLd={jsonLd}
+>
+  <div slot="hero-extra" class="svc-hero-cta">
+    <Button href={quoteHref} size="lg" icon="arrow">Pedir orçamento</Button>
+    <Button href={site.phones[0].href} variant="secondary" size="lg" iconLeft="phone">{site.phones[0].display}</Button>
+  </div>
+
+  <section class="section" aria-labelledby="descricao">
+    <div class="container svc">
+      <div class="svc__main">
+        <div data-reveal>
+          <p class="eyebrow">Descrição</p>
+          <h2 id="descricao">O serviço</h2>
+          <div class="svc__text"><Content /></div>
+          {service.examples && (
+            <ul class="chips" aria-label="Exemplos de equipamentos">
+              {service.examples.map((e) => <li>{e}</li>)}
+            </ul>
+          )}
+          {service.draft && <Draft label="Texto proposto — validar" />}
+        </div>
+
+        <div class="svc__cols">
+          <div class="svc__box" data-reveal>
+            <h3><Icon name="check" size={22} /> Principais características</h3>
+            <ul class="check-list">{service.features.map((f) => <li>{f}</li>)}</ul>
+          </div>
+          <div class="svc__box svc__box--dark on-dark" data-reveal style="--reveal-delay:.08s">
+            <h3><Icon name="bolt" size={22} /> Benefícios para o cliente</h3>
+            <ul class="check-list">{service.benefits.map((b) => <li>{b}</li>)}</ul>
+          </div>
+        </div>
+      </div>
+
+      <aside class="svc__side">
+        <PhotoFrame image={cover?.image} alt={cover?.alt ?? `${service.title} na oficina da Eletrel`} needed={service.shortTitle.toLowerCase()} art={artMap[service.category]} ratio="4 / 3" sizes="(min-width: 900px) 400px, 100vw" />
+        <div class="svc__contact">
+          <p class="mono">Precisa deste serviço?</p>
+          <p>Peça orçamento sem compromisso ou ligue diretamente.</p>
+          <Button href={quoteHref} icon="arrow">Pedir orçamento</Button>
+          <ul>
+            {site.phones.map((p) => <li><a href={p.href}><Icon name="phone" size={16} /> {p.display}</a></li>)}
+            <li><a href={`mailto:${site.email}?subject=${encodeURIComponent(service.title)}`}><Icon name="mail" size={16} /> {site.email}</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <ServiceMedia service={service} />
+
+  <section class="section section--white" aria-labelledby="processo">
+    <div class="container">
+      <p class="eyebrow">Processo</p>
+      <h2 id="processo">Como funciona <Draft label="A confirmar" /></h2>
+      <ol class="steps">
+        {processSteps.map((p, i) => (
+          <li data-reveal style={`--reveal-delay:${i * 0.06}s`}>
+            <span class="steps__n">{i + 1}</span>
+            <div><h3>{p.title}</h3><p class="muted">{p.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="relacionados">
+    <div class="container">
+      <p class="eyebrow">Outros serviços</p>
+      <h2 id="relacionados">Também pode precisar de</h2>
+      <div class="related">
+        {others.map((s) => <ServiceCard service={s} />)}
+      </div>
+      <p class="related__all"><a href="/servicos/">Ver todos os serviços →</a></p>
+    </div>
+  </section>
+
+  <ContactCTA subject={service.title} />
+</PageLayout>
+
+<style>
+  .svc__text :global(p:first-child) { font-size: var(--fs-md); color: var(--text-muted); max-width: 62ch; }
+  .svc__text :global(p + p) { margin-top: var(--space-4); }
+  .svc-hero-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+  .svc { display: grid; gap: var(--space-7); align-items: start; }
+  .svc__main { display: grid; gap: var(--space-7); }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block: var(--space-4); }
+  .chips li { padding: 0.35em 0.85em; border: 1px solid var(--ink); border-radius: 99px; font-size: var(--fs-sm); font-weight: 500; }
+  .svc__cols { display: grid; gap: var(--space-4); }
+  .svc__box { padding: var(--space-6) var(--space-5); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .svc__box--dark { background: var(--ink); border-color: var(--ink); }
+  .svc__box h3 { display: flex; align-items: center; gap: 0.5em; font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--space-5); }
+  .svc__box h3 :global(svg) { color: var(--yellow-600); }
+  .svc__box--dark h3 :global(svg) { color: var(--yellow); }
+  @media (min-width: 720px) { .svc__cols { grid-template-columns: 1fr 1fr; } }
+
+  .svc__side { display: grid; gap: var(--space-4); }
+  .svc__contact { padding: var(--space-5); background: var(--yellow); border-radius: var(--radius-lg); color: var(--ink); }
+  .svc__contact .mono { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: var(--space-2); }
+  .svc__contact ul { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-4); font-family: var(--font-mono); font-size: var(--fs-sm); }
+  .svc__contact a:not(.btn) { display: inline-flex; align-items: center; gap: 0.5em; text-decoration: none; }
+  .svc__contact a:not(.btn):hover { text-decoration: underline; }
+  .svc__contact :global(.btn) { --btn-bg: var(--ink); --btn-fg: var(--white); --btn-bd: var(--ink); margin-top: var(--space-3); }
+  @media (min-width: 900px) {
+    .svc { grid-template-columns: 1fr 380px; gap: var(--space-8); }
+    .svc__side { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  }
+
+  .steps { list-style: none; display: grid; gap: var(--space-4); margin-top: var(--space-6); counter-reset: s; }
+  .steps li { display: grid; grid-template-columns: 48px 1fr; gap: var(--space-4); align-items: start; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  .steps__n { display: grid; place-items: center; width: 48px; height: 48px; font-family: var(--font-display); font-weight: 700; font-size: var(--fs-lg); background: var(--ink); color: var(--yellow); border-radius: var(--radius); }
+  .steps h3 { font-size: var(--fs-md); font-weight: 700; margin-bottom: var(--space-1); }
+  .steps p { font-size: var(--fs-sm); }
+  @media (min-width: 900px) { .steps { grid-template-columns: repeat(5, 1fr); } .steps li { grid-template-columns: 1fr; } }
+
+  .related { display: grid; gap: var(--space-4); margin-top: var(--space-6); }
+  @media (min-width: 720px) { .related { grid-template-columns: repeat(3, 1fr); } }
+  .related__all { margin-top: var(--space-5); font-weight: 500; }
+</style>
