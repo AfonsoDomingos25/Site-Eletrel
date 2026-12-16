@@ -1,6 +1,6 @@
 ---
 titulo: "Máquinas de lavar a alta pressão"
-tituloCurto: "Alta pressão"
+tituloCurto: "Máquinas de lavar a alta pressão"
 categoria: equipamentos
 ordem: 3
 icone: washer
