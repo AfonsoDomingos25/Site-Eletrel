@@ -16,5 +16,8 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/space-grotesk": "^5.3.1",
     "astro": "^7.5.0"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }
