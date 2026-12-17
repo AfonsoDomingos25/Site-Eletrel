@@ -3,6 +3,7 @@ import LegalLayout from '@/layouts/LegalLayout.astro';
 import Draft from '@/components/ui/Draft.astro';
 import { site } from '@/config/site';
 const analytics = Boolean(site.features.analyticsId);
+const vercel = site.features.vercelAnalytics;
 ---
 <LegalLayout
   title="Política de Cookies"
@@ -34,6 +35,13 @@ const analytics = Boolean(site.features.analyticsId);
           <td>Medir de forma agregada a utilização do website.</td>
           <td>{analytics ? 'Só com o seu consentimento' : 'Não utilizado atualmente'}</td>
         </tr>
+        {vercel && (
+          <tr>
+            <td>Estatística sem cookies (Vercel Web Analytics)</td>
+            <td>Contar visitas de forma agregada e anónima. Não guarda cookies nem identificadores no seu dispositivo.</td>
+            <td>Sempre (não requer consentimento)</td>
+          </tr>
+        )}
       </tbody>
     </table>
   </div>

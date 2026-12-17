@@ -2,6 +2,7 @@
 import '@/styles/base.css';
 import SEO from '@/components/seo/SEO.astro';
 import Analytics from '@/components/seo/Analytics.astro';
+import VercelAnalytics from '@vercel/analytics/astro';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import CookieBanner from '@/components/layout/CookieBanner.astro';
@@ -39,6 +40,7 @@ const props = Astro.props;
       </script>
     )}
     <Analytics />
+    {site.features.vercelAnalytics && <VercelAnalytics />}
   </head>
   <body>
     {site.features.intro && <Intro />}

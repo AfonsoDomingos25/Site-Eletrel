@@ -71,6 +71,11 @@ export const site = {
      * Exemplos: 'https://formspree.io/f/XXXX' ou '/api/contact.php'.
      */
     formEndpoint: null as string | null,
+    /**
+     * Vercel Web Analytics: estatísticas sem cookies, vistas no painel da Vercel
+     * (Projeto → Analytics → Enable). Só funciona com o site alojado na Vercel.
+     */
+    vercelAnalytics: true,
     /** Google Analytics 4 (ex.: 'G-XXXXXXX'). null = desligado. */
     analyticsId: null as string | null,
     /** Meta de verificação do Google Search Console. null = desligado. */
